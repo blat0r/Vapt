@@ -26,6 +26,13 @@ public sealed partial class AppRow : INotifyPropertyChanged
 
     public string Name => App?.Name ?? Update!.Name;
 
+    /// <summary>O que o leitor de tela lê na linha e nos botões dela.</summary>
+    public override string ToString() => Detail.Length > 0 ? $"{Name}, {Detail}" : Name;
+
+    public string PrimaryName => $"{PrimaryLabel}: {Name}";
+
+    public string MoreName => $"Mais ações: {Name}";
+
     public string Detail => Update is { } u
         ? $"{u.Version} → {u.Available} · {u.Id}"
         : string.Join(" · ", new[]
@@ -103,6 +110,7 @@ public sealed partial class AppsPage : Page
     public AppsPage()
     {
         InitializeComponent();
+        Ui.ScrollTabs(TabScroll, Tabs);
         SortBox.SelectedIndex = 0;
         UpdatesTab.Visibility = WingetUpdates.Available ? Visibility.Visible : Visibility.Collapsed;
         InstallTab.Visibility = WingetUpdates.Available ? Visibility.Visible : Visibility.Collapsed;

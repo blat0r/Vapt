@@ -18,6 +18,7 @@ public sealed partial class StressPage : Page
     public StressPage()
     {
         InitializeComponent();
+        Ui.Tabular(ElapsedText, CpuNow, CpuMaxText, GpuNow, GpuMaxText, FpsText);
         if (!Elevation.IsAdministrator)
         {
             Body.Children.Insert(1, Ui.AdminBar("stress", "Sem administrador não dá para ler a temperatura do processador, então o limite de segurança da CPU não funciona. Abra como administrador antes de testar a CPU."));
@@ -100,7 +101,7 @@ public sealed partial class StressPage : Page
     private void Tick(TimeSpan duration)
     {
         var elapsed = DateTime.Now - _started;
-        ElapsedText.Text = $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:00} de {duration.TotalMinutes:0} min";
+        Ui.SetText(ElapsedText, $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:00} de {duration.TotalMinutes:0} min");
         var s = SensorHub.Summary;
         var cpuTemp = s?.CpuTemp;
         var gpuTemp = s?.GpuTemp;
@@ -114,11 +115,11 @@ public sealed partial class StressPage : Page
             _gpuMax = Math.Max(_gpuMax, gt);
         }
 
-        CpuNow.Text = cpuTemp is { } c ? $"{c:0} °C · {s!.CpuLoad:0}%" : CpuToggle.IsOn ? "sem leitura" : "—";
-        CpuMaxText.Text = _cpuMax > 0 ? $"máx {_cpuMax:0} °C{(s?.CpuPower is { } cp ? $" · {cp:0} W" : "")}" : "";
-        GpuNow.Text = gpuTemp is { } g ? $"{g:0} °C · {s!.GpuLoad:0}%" : "—";
-        GpuMaxText.Text = _gpuMax > 0 ? $"máx {_gpuMax:0} °C{(s?.GpuPower is { } gp ? $" · {gp:0} W" : "")}" : "";
-        FpsText.Text = GpuToggle.IsOn && _fps > 0 ? $"{_fps:0}" : "—";
+        Ui.SetText(CpuNow, cpuTemp is { } c ? $"{c:0} °C · {s!.CpuLoad:0}%" : CpuToggle.IsOn ? "sem leitura" : "—");
+        Ui.SetText(CpuMaxText, _cpuMax > 0 ? $"máx {_cpuMax:0} °C{(s?.CpuPower is { } cp ? $" · {cp:0} W" : "")}" : "");
+        Ui.SetText(GpuNow, gpuTemp is { } g ? $"{g:0} °C · {s!.GpuLoad:0}%" : "—");
+        Ui.SetText(GpuMaxText, _gpuMax > 0 ? $"máx {_gpuMax:0} °C{(s?.GpuPower is { } gp ? $" · {gp:0} W" : "")}" : "");
+        Ui.SetText(FpsText, GpuToggle.IsOn && _fps > 0 ? $"{_fps:0}" : "—");
 
         _history.Add((cpuTemp, gpuTemp));
         if (_history.Count > 300)

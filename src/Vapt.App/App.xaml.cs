@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Vapt.Core;
 
@@ -37,12 +36,6 @@ public partial class App : Application
             return;
         }
 
-        if (FocusExistingInstance())
-        {
-            Exit();
-            return;
-        }
-
         // "Sempre abrir como administrador": se o usuário recusar o UAC, abre normal mesmo.
         if (Settings.AlwaysAdmin && !Elevation.IsAdministrator && !argv.Contains("--elevated"))
         {
@@ -50,6 +43,7 @@ public partial class App : Application
             RestartAsAdmin(page0);
         }
 
+        Core.Tweaks.TweakEngine.Changed += Core.Home.History.Default.Release;
         _window = new MainWindow();
         var page = argv.SkipWhile(a => a != "--page").Skip(1).FirstOrDefault();
         if (page is not null)
@@ -58,25 +52,30 @@ public partial class App : Application
         }
 
         _window.Activate();
-        InstallPawnIoOnce();
+        _ = Welcome.InstallDriverIfAllowedAsync();
     }
 
-    /// <summary>
-    /// Primeira vez que abre (instalação nova ou atualização): instala o driver PawnIO sozinho,
-    /// para a temperatura e o consumo do processador aparecerem sem ninguém precisar clicar em nada.
-    /// </summary>
-    private static async void InstallPawnIoOnce()
-    {
-        if (Settings.PawnIoAutoTried || Core.Perf.SensorHub.PawnIoInstalled)
-        {
-            return;
-        }
+    /// <summary>Há um conserto em andamento: nada pode fechar o app no meio dele.</summary>
+    public static bool Busy => _busy > 0;
 
-        Settings.PawnIoAutoTried = true;
-        Settings.Save();
-        await Task.Delay(TimeSpan.FromSeconds(2)); // deixa a janela aparecer antes do UAC
-        var ok = await Core.Perf.SensorHub.InstallPawnIoAsync();
-        Log.Info($"PawnIO automático: {(ok ? "instalado" : "não instalado")}");
+    private static int _busy;
+
+    /// <summary>Marca um trabalho que não pode ser interrompido, até o Dispose.</summary>
+    public static IDisposable BeginBusy() => new BusyScope();
+
+    private sealed partial class BusyScope : IDisposable
+    {
+        private int _done;
+
+        public BusyScope() => Interlocked.Increment(ref _busy);
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _done, 1) == 0)
+            {
+                Interlocked.Decrement(ref _busy);
+            }
+        }
     }
 
     /// <summary>
@@ -85,6 +84,11 @@ public partial class App : Application
     /// </summary>
     public static bool RestartAsAdmin(string page)
     {
+        if (Busy)
+        {
+            return false;
+        }
+
         try
         {
             var exe = Environment.ProcessPath!;
@@ -102,43 +106,4 @@ public partial class App : Application
         }
     }
 
-    private static bool FocusExistingInstance()
-    {
-        // Um Vapt elevado aberto a partir deste não deve ser trocado pelo antigo.
-        if (Environment.GetCommandLineArgs().Contains("--elevated"))
-        {
-            return false;
-        }
-
-        using var current = Process.GetCurrentProcess();
-        foreach (var other in Process.GetProcessesByName(current.ProcessName))
-        {
-            using (other)
-            {
-                if (other.Id == current.Id || other.MainWindowHandle == 0)
-                {
-                    continue;
-                }
-
-                if (IsIconic(other.MainWindowHandle))
-                {
-                    ShowWindow(other.MainWindowHandle, 9 /* SW_RESTORE */);
-                }
-
-                SetForegroundWindow(other.MainWindowHandle);
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    [DllImport("user32.dll")]
-    private static extern bool SetForegroundWindow(nint hwnd);
-
-    [DllImport("user32.dll")]
-    private static extern bool ShowWindow(nint hwnd, int cmd);
-
-    [DllImport("user32.dll")]
-    private static extern bool IsIconic(nint hwnd);
 }

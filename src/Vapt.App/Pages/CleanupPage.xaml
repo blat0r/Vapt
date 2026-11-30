@@ -5,10 +5,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tk="using:CommunityToolkit.WinUI.Controls">
 
-    <ScrollViewer Padding="{StaticResource PageContentPadding}">
-        <StackPanel x:Name="Body" MaxWidth="{StaticResource PageMaxWidth}" Margin="0,24,0,0" Spacing="{StaticResource SettingsCardSpacing}">
-            <TextBlock Margin="0,0,0,12" Style="{StaticResource TitleTextBlockStyle}" Text="Limpeza" />
-
+    <Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <ScrollViewer>
+        <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+        <Grid>
+        <StackPanel x:Name="Body" Margin="36,16,36,36" MaxWidth="{StaticResource PageMaxWidth}" Spacing="{StaticResource SettingsCardSpacing}">
             <!-- Resumo -->
             <Border Margin="0,0,0,8" Padding="24,20" Style="{StaticResource CardBorderStyle}">
                 <Grid ColumnSpacing="16">
@@ -27,14 +32,12 @@
                         <ProgressBar x:Name="Busy" Margin="0,10,0,0" IsIndeterminate="True" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
-                        <Button x:Name="RescanButton" Click="OnRescan" ToolTipService.ToolTip="Analisar de novo">
+                        <Button
+                            x:Name="RescanButton"
+                            AutomationProperties.Name="Analisar de novo"
+                            Click="OnRescan"
+                            ToolTipService.ToolTip="Analisar de novo">
                             <FontIcon FontSize="14" Glyph="&#xE72C;" />
-                        </Button>
-                        <Button x:Name="CleanButton" MinWidth="140" Click="OnClean" IsEnabled="False" Style="{StaticResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="14" Glyph="&#xEA99;" />
-                                <TextBlock Text="Limpar" />
-                            </StackPanel>
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -58,9 +61,41 @@
                 Margin="0,16,0,0"
                 IsClosable="False"
                 IsOpen="True"
-                Message="O Vapt não mexe no registro, no Prefetch, em cookies ou senhas e não promete &quot;liberar RAM&quot;: isso não deixa o PC mais rápido e às vezes atrapalha."
+                Message="O Vapt não mexe no registro, em cookies nem em senhas, e não promete &quot;liberar memória&quot;: isso não deixa o PC mais rápido e às vezes atrapalha."
                 Severity="Informational"
                 Title="Só o que é lixo de verdade" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
+
+    <!-- Barra de ação: o botão diz quanto vai apagar, e a garantia fica sempre à vista. -->
+    <Border
+        Grid.Row="1"
+        Padding="36,12"
+        Background="{ThemeResource LayerFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+        BorderThickness="0,1,0,0">
+        <Grid MaxWidth="{StaticResource PageMaxWidth}" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                x:Name="GuaranteeText"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="Seus arquivos, fotos, senhas e jogos não entram."
+                TextWrapping="Wrap" />
+            <Button
+                x:Name="CleanButton"
+                Grid.Column="1"
+                MinWidth="140"
+                Click="OnClean"
+                IsEnabled="False"
+                Style="{StaticResource AccentButtonStyle}">
+                <TextBlock x:Name="CleanText" Text="Limpar" />
+            </Button>
+        </Grid>
+    </Border>
+    </Grid>
 </Page>

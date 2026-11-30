@@ -44,6 +44,21 @@ public static class SystemInfo
     /// <summary>Notebook/tablet (tem bateria): GetSystemPowerStatus, BatteryFlag 128 = sem bateria.</summary>
     public static bool HasBattery => GetSystemPowerStatus(out var s) && s.BatteryFlag != 128 && s.BatteryFlag != 255;
 
+    /// <summary>Carga em % e o que a bateria está fazendo.</summary>
+    public static (double? Percent, string? State) Battery()
+    {
+        if (!GetSystemPowerStatus(out var s) || s.BatteryFlag is 128 or 255)
+        {
+            return (null, null);
+        }
+
+        var state = (s.BatteryFlag & 8) != 0 ? "carregando" : s.ACLineStatus == 1 ? "na tomada" : s.ACLineStatus == 0 ? "na bateria" : null;
+        return (s.BatteryLifePercent <= 100 ? s.BatteryLifePercent : null, state);
+    }
+
+    /// <summary>Fora da tomada agora.</summary>
+    public static bool OnBattery => GetSystemPowerStatus(out var s) && s.ACLineStatus == 0;
+
     [StructLayout(LayoutKind.Sequential)]
     private struct SYSTEM_POWER_STATUS
     {

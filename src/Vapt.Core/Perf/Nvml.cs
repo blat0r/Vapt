@@ -21,7 +21,16 @@ public sealed record NvidiaGpu(
     ulong VramUsed,
     ulong VramTotal,
     string Throttle,
-    uint PState);
+    uint PState)
+{
+    /// <summary>Posição no PCI: liga a leitura à placa certa, mesmo com duas iguais.</summary>
+    public int Bus { get; init; } = -1;
+
+    public int Device { get; init; } = -1;
+
+    /// <summary>Velocidade de cada controlador de ventoinha, em %.</summary>
+    public IReadOnlyList<uint> Fans { get; init; } = [];
+}
 
 /// <summary>
 /// NVIDIA Management Library (nvml.dll, vem com o driver): leitura da GPU e o que dá para ajustar
@@ -84,6 +93,31 @@ public static class Nvml
             nvmlDeviceGetPowerManagementDefaultLimit(d, out var def);
             nvmlDeviceGetFanSpeed(d, out var fan);
             nvmlDeviceGetMemoryInfo(d, out var memInfo);
+            var pci = new PciInfo { Bus = -1, Device = -1 };
+            var fans = new List<uint>();
+            try
+            {
+                if (nvmlDeviceGetPciInfo_v3(d, ref pci) != 0)
+                {
+                    pci.Bus = pci.Device = -1;
+                }
+
+                if (nvmlDeviceGetNumFans(d, out var fanCount) == 0)
+                {
+                    for (uint f = 0; f < fanCount && f < 8; f++)
+                    {
+                        if (nvmlDeviceGetFanSpeed_v2(d, f, out var percent) == 0)
+                        {
+                            fans.Add(percent);
+                        }
+                    }
+                }
+            }
+            catch (EntryPointNotFoundException)
+            {
+                // driver antigo: fica sem a posição ou sem as ventoinhas
+            }
+
             ulong reasons;
             try
             {
@@ -97,7 +131,12 @@ public static class Nvml
             nvmlDeviceGetPerformanceState(d, out var pstate);
             list.Add(new NvidiaGpu(i, name.ToString(), temp, util.Gpu, core, mem, maxCore, maxMem,
                 power / 1000.0, limit / 1000.0, min / 1000.0, max / 1000.0, def / 1000.0, fan,
-                memInfo.Used, memInfo.Total, Throttle(reasons), pstate));
+                memInfo.Used, memInfo.Total, Throttle(reasons), pstate)
+            {
+                Bus = pci.Bus,
+                Device = pci.Device,
+                Fans = fans,
+            });
         }
 
         return list;
@@ -202,6 +241,21 @@ public static class Nvml
     [DllImport(Dll)] private static extern int nvmlDeviceGetPowerManagementLimit(nint device, out uint milliwatts);
     [DllImport(Dll)] private static extern int nvmlDeviceGetPowerManagementLimitConstraints(nint device, out uint min, out uint max);
     [DllImport(Dll)] private static extern int nvmlDeviceGetPowerManagementDefaultLimit(nint device, out uint milliwatts);
+    [StructLayout(LayoutKind.Sequential)]
+    private unsafe struct PciInfo
+    {
+        public fixed byte LegacyId[16];
+        public int Domain;
+        public int Bus;
+        public int Device;
+        public uint DeviceId;
+        public uint SubSystemId;
+        public fixed byte BusId[32];
+    }
+
+    [DllImport(Dll)] private static extern int nvmlDeviceGetPciInfo_v3(nint device, ref PciInfo pci);
+    [DllImport(Dll)] private static extern int nvmlDeviceGetNumFans(nint device, out uint fans);
+    [DllImport(Dll)] private static extern int nvmlDeviceGetFanSpeed_v2(nint device, uint fan, out uint percent);
     [DllImport(Dll)] private static extern int nvmlDeviceGetFanSpeed(nint device, out uint percent);
     [DllImport(Dll)] private static extern int nvmlDeviceGetMemoryInfo(nint device, out MemoryInfo info);
     [DllImport(Dll)] private static extern int nvmlDeviceGetCurrentClocksEventReasons(nint device, out ulong reasons);

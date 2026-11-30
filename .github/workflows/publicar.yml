@@ -4,7 +4,7 @@ name: Publicar versão
 # com o Velopack e publica a Release. O Vapt instalado vê a versão nova sozinho e se atualiza.
 on:
   push:
-    tags: ['v*']
+    tags: ['v1.*']
   workflow_dispatch:
 
 permissions:
@@ -19,6 +19,20 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+
+      # A tag precisa ser a versão do código: uma v1.* criada no ramo da 2.0 publicaria a prévia para todo mundo.
+      - name: Conferir a tag com a versão
+        shell: pwsh
+        run: |
+          $versao = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($versao -match '-') {
+            Write-Error "A versão $versao é uma prévia (tem '-'): não é publicada como a mais recente. Nada foi publicado."
+            exit 1
+          }
+          if ($env:GITHUB_REF_TYPE -cne 'tag' -or $env:GITHUB_REF_NAME -cne "v$versao") {
+            Write-Error "A referência '$env:GITHUB_REF_NAME' não é a tag v$versao (<Version> do Directory.Build.props). Nada foi publicado."
+            exit 1
+          }
 
       - uses: actions/setup-dotnet@v6
         with:

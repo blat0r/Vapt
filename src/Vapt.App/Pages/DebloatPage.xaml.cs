@@ -26,9 +26,10 @@ public sealed partial class DebloatPage : Page
     public DebloatPage()
     {
         InitializeComponent();
+        Ui.ScrollTabs(TabScroll, Tabs);
         if (!Elevation.IsAdministrator)
         {
-            Header.Children.Insert(2, Ui.AdminBar("debloat", "Sem administrador, os apps saem só da sua conta e serviços, tarefas e políticas do sistema ficam travados. Como administrador, tudo fica liberado e os apps não voltam em contas novas."));
+            Header.Children.Insert(1, Ui.AdminBar("debloat", "Sem administrador, os apps saem só da sua conta e serviços, tarefas e políticas do sistema ficam travados. Como administrador, tudo fica liberado e os apps não voltam em contas novas."));
         }
 
         Loaded += async (_, _) =>
@@ -170,7 +171,7 @@ public sealed partial class DebloatPage : Page
             PlanList.Children.Add(Intro("Como administrador o recomendado também desliga tarefas, serviços e políticas do sistema."));
         }
 
-        ApplyPlanText.Text = p.Total == 0 ? "Tudo aplicado" : $"Aplicar o recomendado ({p.Total})";
+        ApplyPlanText.Text = p.Total == 0 ? "Tudo aplicado" : $"Aplicar {p.Total} mudanças";
         ApplyPlanButton.IsEnabled = p.Total > 0 && !_busy;
         await BuildCategoryCardsAsync(version);
     }
@@ -204,7 +205,7 @@ public sealed partial class DebloatPage : Page
         CategoryCards.Children.Clear();
         AddCategory("Apps pré-instalados", appsLeft > 0 ? $"{appsLeft} recomendados para remover · jogos, apps de fabricante e da Microsoft" : "Nenhum app recomendado sobrando", "", TabApps);
         AddCategory("Anúncios e sugestões", $"{ads} · Iniciar, pesquisa, tela de bloqueio, Configurações e Edge", "", TabAds);
-        AddCategory("Privacidade", $"{privacy} · telemetria, rastreamento, fala e tarefas de coleta", "", TabPrivacy);
+        AddCategory("Privacidade", $"{privacy} · dados que o Windows manda para a Microsoft, rastreamento e fala", "", TabPrivacy);
         AddCategory("IA e Recall", $"{ai} · Recall, Click to Do, Copilot, IA do Edge, Chrome, Paint e Bloco de Notas", "", TabAi);
         AddCategory("Serviços em segundo plano", $"{backgroundDone} de {background.Count} otimizados · fax, mapas, impressão, controle dos pais", "", TabServices);
     }
@@ -225,11 +226,12 @@ public sealed partial class DebloatPage : Page
         }
 
         var lines = PlanList.Children.OfType<StackPanel>().Select(r => "• " + ((TextBlock)r.Children[1]).Text);
-        if (!await Ui.ConfirmAsync(XamlRoot, "Aplicar o debloat recomendado?", string.Join("\n", lines) + "\n\nTudo pode ser desfeito: apps pela Microsoft Store, o resto nas abas do Debloat ou em \"Desfazer tudo\" das Otimizações.", "Aplicar"))
+        if (!await Ui.ConfirmAsync(XamlRoot, $"Aplicar {plan.Total} mudanças?", string.Join("\n", lines) + "\n\nNunca remove Fotos, Calculadora, Loja, Xbox nem Office. Os apps voltam pela Microsoft Store, mas sem o que estava guardado neles. Se o Recall estiver na lista, o Windows pode apagar as capturas já salvas. Ajustes, tarefas e serviços voltam nas abas daqui.", "Aplicar"))
         {
             return;
         }
 
+        using var busy = App.BeginBusy();
         _busy = true;
         ApplyPlanButton.IsEnabled = false;
         PlanBusy.Visibility = Visibility.Visible;
@@ -387,6 +389,7 @@ public sealed partial class DebloatPage : Page
             return;
         }
 
+        using var busy = App.BeginBusy();
         _busy = true;
         UpdateRemoveButton();
         AppsBusy.Visibility = Visibility.Visible;
@@ -526,6 +529,11 @@ public sealed partial class DebloatPage : Page
                 {
                     await TweakEngine.RestoreServiceAsync(service.Name, service.Default);
                 }
+            }
+            catch (JournalBlockedException ex)
+            {
+                Log.Error($"Serviço {service.Name}.", ex);
+                Show(InfoBarSeverity.Error, ex.Message);
             }
             catch (Exception ex)
             {

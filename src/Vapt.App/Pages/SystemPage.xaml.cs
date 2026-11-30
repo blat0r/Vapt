@@ -16,6 +16,7 @@ public sealed partial class SystemPage : Page
     public SystemPage()
     {
         InitializeComponent();
+        Ui.ScrollTabs(TabScroll, Tabs);
         Loaded += async (_, _) =>
         {
             _report ??= await SystemReportBuilder.BuildAsync();

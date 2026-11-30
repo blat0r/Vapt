@@ -1,0 +1,509 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sobrescritas do tema Fluent: o app é só escuro, com acento lilás fixo (não o do Windows).
+     As cores vêm de Tokens.xaml, que precisa ser mesclado antes deste arquivo.
+     O HighContrast fica vazio de propósito: temas de contraste do Windows mantêm as cores do sistema. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Raios do spec: botões 9, cartões/sobreposições 10. Ficam fora do tema (valem para todos). -->
+    <CornerRadius x:Key="ControlCornerRadius">9</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="SystemAccentColor">#FFB794FF</Color>
+            <Color x:Key="SystemAccentColorLight1">#FFC4A8FF</Color>
+            <Color x:Key="SystemAccentColorLight2">#FFB794FF</Color>
+            <Color x:Key="SystemAccentColorLight3">#FFE2D4FF</Color>
+            <Color x:Key="SystemAccentColorDark1">#FF8A5CF0</Color>
+            <Color x:Key="SystemAccentColorDark2">#FF6B3FD4</Color>
+            <Color x:Key="SystemAccentColorDark3">#FF4C2A9E</Color>
+
+            <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="SolidBackgroundFillColorSecondaryBrush" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="SolidBackgroundFillColorTertiaryBrush" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultSolidBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="SurfaceStrokeColorDefaultBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="{StaticResource VaptBrandColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="{StaticResource VaptBrandColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="AccentFillColorSelectedTextBackgroundBrush" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="{StaticResource VaptBrandHiColor}" />
+            <!-- Camada de conteúdo do NavigationView: sem isso ela pinta um tom mais claro por cima do fundo. -->
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="LayerOnMicaBaseAltFillColorDefaultBrush" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="LayerOnMicaBaseAltFillColorSecondaryBrush" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="{StaticResource VaptBg3Color}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ControlFillColorInputActiveBrush" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="SystemFillColorSuccessBrush" Color="{StaticResource VaptOkColor}" />
+            <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="{StaticResource VaptBadColor}" />
+            <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="{StaticResource VaptHotColor}" />
+            <!-- Controles de destaque: o XamlControlsResources resolveu estas chaves com os pincéis de fábrica ao carregar,
+                 então AccentFillColorDefaultBrush sozinho não chega neles; cada uma é refeita aqui. -->
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{StaticResource VaptBrandColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{StaticResource VaptBrandColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{StaticResource VaptBrandColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="{StaticResource VaptBrandColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{StaticResource VaptBrandColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="{StaticResource VaptBrandColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ProgressBarForeground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="{StaticResource VaptLine2Color}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundDisabled" Color="{StaticResource VaptLine2Color}" />
+            <!-- Texto sobre botão de destaque: branco puro (5+:1 sobre o roxo da marca). -->
+            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFFFF" />
+            <!-- Todas as chaves dos controles usados que apontam (StaticResource) para um pincel acima: a de fábrica já foi resolvida,
+                 então cada uma é refeita. FluentAliasTests compara com o generic.xaml do pacote e acusa o que faltar.
+                 Texto desabilitado usa Faint (4,5:1 sobre Bg, Bg2 e Bg3). -->
+            <SolidColorBrush x:Key="SliderHeaderForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="SliderHeaderForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="SliderInlineTickBarFill" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ButtonForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="RadioButtonForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="RadioButtonForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="RadioButtonForegroundPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="RadioButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressed" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokeDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundCheckedDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundIndeterminate" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundIndeterminatePointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundIndeterminatePressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="CheckBoxForegroundIndeterminateDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminateDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminateDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundUnchecked" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundUncheckedPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundUncheckedPressed" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminateDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="HyperlinkButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="HyperlinkButtonBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="RepeatButtonBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="RepeatButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.8" />
+            <SolidColorBrush x:Key="RepeatButtonBackgroundPressed" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="RepeatButtonBackgroundDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="RepeatButtonForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="RepeatButtonForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="RepeatButtonForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="RepeatButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="RepeatButtonBorderBrushPressed" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="RepeatButtonBorderBrushDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ToggleSwitchContentForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchContentForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchHeaderForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchHeaderForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundIndeterminate" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundIndeterminatePointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundIndeterminatePressed" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundIndeterminateDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundIndeterminate" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundIndeterminatePointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundIndeterminatePressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundIndeterminateDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushIndeterminatePressed" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushIndeterminateDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ScrollBarButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedUnfocused" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedUnfocused" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxItemBorderBrushPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ComboBoxItemBorderBrushPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxItemBorderBrushSelected" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxItemBorderBrushSelectedPressed" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxItemBorderBrushSelectedPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ComboBoxItemBorderBrushSelectedDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushUnfocused" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ComboBoxForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxForegroundFocusedPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackgroundPointerPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ComboBoxFocusedDropDownBackgroundPointerOver" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxEditableDropDownGlyphForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxDropDownForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ContentDialogForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ContentDialogBackground" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TextControlForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="TextControlBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.8" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="{StaticResource VaptBrandColor}" />
+            <SolidColorBrush x:Key="TextControlButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="TextControlButtonBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="TextControlButtonForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TextControlButtonForegroundPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TextControlButtonForegroundPressed" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="DefaultTextForegroundThemeBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="HyperlinkForeground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="HyperlinkForegroundPointerOver" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="HyperlinkForegroundPressed" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="RepeatButtonRevealBackgroundDisabled" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ToggleButtonRevealBackgroundDisabled" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ToggleButtonRevealBackgroundCheckedDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ToggleButtonRevealBackgroundIndeterminateDisabled" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemBackgroundSubMenuOpened" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemForegroundPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemForegroundSubMenuOpened" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemChevron" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemChevronPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemChevronPressed" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemChevronSubMenuOpened" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSubItemChevronDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundCheckedPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundCheckedPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="NavigationViewItemForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundChecked" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundCheckedPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundCheckedPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundCheckedDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ListViewItemForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ListViewItemForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ListViewItemFocusSecondaryBorderBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ListViewItemCheckBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ListViewItemDragForeground" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="MenuFlyoutSeparatorBackground" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderBackground" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ExpanderForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderForegroundPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderBorderPointerOverBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderBorderPressedBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderDropDownBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ExpanderDropDownBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderDisabledForeground" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ExpanderDisabledBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ListViewItemBorderBackground" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ListViewItemForegroundPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ListViewItemForegroundSelectedPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ListViewItemForegroundSelectedPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ListViewItemMultiArrangeOverlayTextBorder" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ListViewItemMultiArrangeOverlayTextBackground" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="ListViewItemCheckBoxSelectedBrush" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="ListViewItemCheckBoxSelectedPointerOverBrush" Color="{StaticResource VaptBrandHiColor}" Opacity="0.9" />
+            <SolidColorBrush x:Key="ListViewItemCheckBoxSelectedPressedBrush" Color="{StaticResource VaptBrandHiColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedDisabled" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPointerOverBrush" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SubtleButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="SubtleButtonBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="SubtleButtonForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="SubtleButtonForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="SubtleButtonForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="SubtleButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="SubtleButtonBorderBrushPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="SubtleButtonBorderBrushPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ToolTipForegroundBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="NavigationViewItemHeaderForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="NavigationViewButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="NavigationViewButtonBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="NavigationViewButtonForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="NavigationViewButtonForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="NavigationViewButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="DropDownButtonForegroundSecondary" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="DropDownButtonForegroundSecondaryPointerOver" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="DropDownButtonForegroundSecondaryPressed" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxHeaderForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ComboBoxHeaderForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundPressed" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocused" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="ProgressBarBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="NumberBoxPopupIndicatorForeground" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="{StaticResource VaptBg2Color}" />
+            <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderHeaderBorderPointerOverBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderHeaderBorderPressedBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderHeaderDisabledForeground" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ExpanderHeaderDisabledBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="ExpanderChevronPointerOverBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ExpanderChevronPressedBackground" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ExpanderChevronForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderChevronPointerOverForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderChevronPressedForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ExpanderContentBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="{StaticResource VaptBadColor}" Opacity="0.12" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="{StaticResource VaptHotColor}" Opacity="0.12" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="{StaticResource VaptOkColor}" Opacity="0.12" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="{StaticResource VaptAccentColor}" Opacity="0.12" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityIconBackground" Color="{StaticResource VaptBadColor}" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityIconBackground" Color="{StaticResource VaptHotColor}" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconBackground" Color="{StaticResource VaptOkColor}" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityIconBackground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityIconForeground" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityIconForeground" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconForeground" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityIconForeground" Color="{StaticResource VaptBgColor}" />
+            <SolidColorBrush x:Key="InfoBarTitleForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="InfoBarMessageForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="InfoBarHyperlinkButtonForeground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="InfoBarBorderBrush" Color="{StaticResource VaptLine3Color}" />
+            <SolidColorBrush x:Key="BreadcrumbBarNormalForegroundBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarHoverForegroundBrush" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarPressedForegroundBrush" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarDisabledForegroundBrush" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarFocusForegroundBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarCurrentNormalForegroundBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarCurrentHoverForegroundBrush" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarCurrentPressedForegroundBrush" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarCurrentDisabledForegroundBrush" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarCurrentFocusForegroundBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarEllipsisDropDownItemBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="BreadcrumbBarEllipsisDropDownItemBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="BreadcrumbBarEllipsisDropDownItemForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarEllipsisDropDownItemForegroundPressed" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarEllipsisDropDownItemForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="BreadcrumbBarForegroundBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ItemContainerPointerOverBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ItemContainerPressedBackground" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ItemContainerSelectedPointerOverBackground" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="ItemContainerSelectedPressedBackground" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="ItemContainerSelectionVisualBackground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="ItemContainerSelectionVisualPointerOverBackground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="ItemContainerSelectionVisualPressedBackground" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="ScrollButtonForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="ScrollButtonForegroundPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="ScrollButtonForegroundPressed" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="ScrollButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="VerticalThumbBrush" Color="{StaticResource VaptBrandHiColor}" />
+            <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="{StaticResource VaptAccentColor}" />
+            <SolidColorBrush x:Key="SelectorBarItemForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="SelectorBarItemForegroundPointerOver" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="SelectorBarItemForegroundSelected" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="SelectorBarItemForegroundPressed" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="SelectorBarItemForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="TitleBarForegroundBrush" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TitleBarDeactivatedForegroundBrush" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="TitleBarSubtitleForegroundBrush" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TitleBarSubtitleDeactivatedForegroundBrush" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="TitleBarBackButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="TitleBarBackButtonBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="TitleBarBackButtonForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TitleBarBackButtonForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TitleBarBackButtonForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TitleBarBackButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+            <SolidColorBrush x:Key="TitleBarPaneToggleButtonBackgroundPointerOver" Color="{StaticResource VaptBg3Color}" />
+            <SolidColorBrush x:Key="TitleBarPaneToggleButtonBackgroundPressed" Color="{StaticResource VaptBg3Color}" Opacity="0.7" />
+            <SolidColorBrush x:Key="TitleBarPaneToggleButtonForeground" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TitleBarPaneToggleButtonForegroundPointerOver" Color="{StaticResource VaptInkColor}" />
+            <SolidColorBrush x:Key="TitleBarPaneToggleButtonForegroundPressed" Color="{StaticResource VaptMuteColor}" />
+            <SolidColorBrush x:Key="TitleBarPaneToggleButtonForegroundDisabled" Color="{StaticResource VaptFaintColor}" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="HighContrast" />
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

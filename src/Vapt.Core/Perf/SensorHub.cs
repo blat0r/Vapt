@@ -21,7 +21,8 @@ public sealed record SensorReading(
     SensorKind Kind,
     float Value,
     float Min,
-    float Max)
+    float Max,
+    string Id = "")
 {
     public string Unit => Kind switch
     {
@@ -63,23 +64,109 @@ public sealed record SensorSummary(
     string GpuName,
     float? RamLoad);
 
+/// <summary>Que parte do PC alguém quer ler (cada parte desligada não custa nada).</summary>
+[Flags]
+public enum SensorScope
+{
+    Cpu = 1,
+    Gpu = 2,
+    Memory = 4,
+
+    /// <summary>Placa-mãe e controladores de ventoinha.</summary>
+    Board = 8,
+    Storage = 16,
+    All = 31,
+}
+
+/// <summary>O que o LibreHardwareMonitor liga para cada escopo.</summary>
+internal readonly record struct ComputerOptions(SensorScope Scope)
+{
+    public bool IsCpuEnabled => Scope.HasFlag(SensorScope.Cpu);
+
+    public bool IsGpuEnabled => Scope.HasFlag(SensorScope.Gpu);
+
+    public bool IsMemoryEnabled => Scope.HasFlag(SensorScope.Memory);
+
+    public bool IsMotherboardEnabled => Scope.HasFlag(SensorScope.Board);
+
+    public bool IsControllerEnabled => Scope.HasFlag(SensorScope.Board);
+
+    public bool IsStorageEnabled => Scope.HasFlag(SensorScope.Storage);
+
+    /// <summary>Só a thread dos sensores chama: ligar e desligar mexe na lista que ela percorre.</summary>
+    public void ApplyTo(Computer computer)
+    {
+        computer.IsMotherboardEnabled = IsMotherboardEnabled;
+        computer.IsCpuEnabled = IsCpuEnabled;
+        computer.IsMemoryEnabled = IsMemoryEnabled;
+        computer.IsGpuEnabled = IsGpuEnabled;
+        computer.IsControllerEnabled = IsControllerEnabled;
+        computer.IsStorageEnabled = IsStorageEnabled;
+    }
+}
+
+/// <summary>Junta os pedidos de quem está usando os sensores.</summary>
+public static class SensorPolicy
+{
+    public static readonly TimeSpan Default = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan BackgroundFloor = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan BatteryFloor = TimeSpan.FromSeconds(2);
+
+    /// <summary>União dos escopos e o menor intervalo (ninguém usando: nada, 1 s).</summary>
+    public static (SensorScope Scope, TimeSpan Interval) Effective(IEnumerable<(SensorScope Scope, TimeSpan Interval)> users)
+    {
+        SensorScope scope = 0;
+        TimeSpan? interval = null;
+        foreach (var u in users)
+        {
+            scope |= u.Scope;
+            interval = interval is { } i && i < u.Interval ? i : u.Interval;
+        }
+
+        return (scope, interval ?? Default);
+    }
+
+    /// <summary>
+    /// Minimizado ou na bateria, as concessões ficam mais lentas. Quem usa Acquire()/Release() não:
+    /// o overlay e o stress rodam com o Vapt minimizado e precisam de tudo a cada 1 s.
+    /// </summary>
+    internal static (SensorScope Scope, TimeSpan Interval) Plan(
+        IEnumerable<(SensorScope Scope, TimeSpan Interval)> leases, int legacy, bool background, bool battery)
+    {
+        var floor = background ? BackgroundFloor : battery ? BatteryFloor : TimeSpan.Zero;
+        var users = leases.Select(l => (l.Scope, l.Interval < floor ? floor : l.Interval));
+        return Effective(legacy > 0 ? users.Append((SensorScope.All, Default)) : users);
+    }
+}
+
 /// <summary>
-/// Sensores do PC pelo LibreHardwareMonitor (MPL-2.0), lidos uma vez por segundo numa thread
-/// própria e compartilhados por todas as telas. Liga quando alguém usa e desliga sozinho depois.
+/// Sensores do PC pelo LibreHardwareMonitor (MPL-2.0), lidos numa thread própria (a única que
+/// toca nele) e compartilhados por todas as telas. Liga quando alguém usa, só as partes pedidas, e
+/// desliga sozinho depois.
 /// Temperatura e consumo da CPU precisam do driver PawnIO (o WinRing0 antigo é bloqueado pelo
 /// Defender); a GPU, a RAM e os discos funcionam sem ele.
 /// </summary>
 public static class SensorHub
 {
     private static readonly Lock Gate = new();
+    private static readonly AutoResetEvent Changed = new(false);
+    private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(5);
+    private static readonly List<Lease> Leases = [];
     private static Thread? _thread;
     private static int _users;
+    private static int _acquires;
+    private static bool _background;
     private static volatile IReadOnlyList<SensorReading> _readings = [];
     private static volatile SensorSummary? _summary;
 
     public static IReadOnlyList<SensorReading> Readings => _readings;
 
     public static SensorSummary? Summary => _summary;
+
+    /// <summary>Quando foi a última leitura (para não mostrar número parado como se fosse de agora).</summary>
+    public static DateTime ReadAt => new(Volatile.Read(ref _readAt), DateTimeKind.Utc);
+
+    private static long _readAt;
 
     public static bool Ready => _summary is not null;
 
@@ -96,19 +183,27 @@ public static class SensorHub
         }
     }
 
-    /// <summary>Começa a ler (contagem de uso: cada tela chama Acquire/Release).</summary>
+    /// <summary>Sem ninguém usando por este tempo, desliga.</summary>
+    internal static TimeSpan IdleTimeout { get; set; } = TimeSpan.FromSeconds(15);
+
+    internal static (int Leases, int Legacy) Users
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return (Leases.Count, _users);
+            }
+        }
+    }
+
+    /// <summary>Começa a ler tudo a cada segundo (contagem de uso: cada tela chama Acquire/Release).</summary>
     public static void Acquire()
     {
         lock (Gate)
         {
             _users++;
-            if (_thread is { IsAlive: true })
-            {
-                return;
-            }
-
-            _thread = new Thread(Loop) { IsBackground = true, Name = "Vapt.Sensors", Priority = ThreadPriority.BelowNormal };
-            _thread.Start();
+            Wake();
         }
     }
 
@@ -117,72 +212,173 @@ public static class SensorHub
         lock (Gate)
         {
             _users = Math.Max(0, _users - 1);
+            Changed.Set();
         }
     }
 
+    /// <summary>
+    /// Lê só o escopo pedido, no ritmo pedido (1 s se não disser), até o Dispose.
+    /// Ao contrário do Acquire(), fica mais lento minimizado ou na bateria.
+    /// </summary>
+    public static IDisposable Acquire(SensorScope scope = SensorScope.All, TimeSpan? interval = null)
+    {
+        var every = interval ?? SensorPolicy.Default;
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(every, TimeSpan.Zero, nameof(interval));
+        var lease = new Lease(scope, every);
+        lock (Gate)
+        {
+            Leases.Add(lease);
+            Wake();
+        }
+
+        return lease;
+    }
+
+    /// <summary>Vapt minimizado: as concessões passam a ler no máximo a cada 5 s.</summary>
+    public static void SetBackground(bool background)
+    {
+        lock (Gate)
+        {
+            _background = background;
+            Changed.Set();
+        }
+    }
+
+    /// <summary>Com o Gate na mão: garante a thread viva e faz ela olhar os pedidos de novo.</summary>
+    private static void Wake()
+    {
+        _acquires++;
+        Changed.Set();
+        if (_thread is not { IsAlive: true })
+        {
+            _thread = new Thread(Loop) { IsBackground = true, Name = "Vapt.Sensors", Priority = ThreadPriority.BelowNormal };
+            _thread.Start();
+        }
+    }
+
+    private sealed class Lease(SensorScope scope, TimeSpan interval) : IDisposable
+    {
+        public (SensorScope Scope, TimeSpan Interval) Wanted => (scope, interval);
+
+        public void Dispose()
+        {
+            lock (Gate)
+            {
+                Leases.Remove(this); // por referência: a segunda vez não acha nada
+                Changed.Set();
+            }
+        }
+    }
+
+    private static bool InUse => _users > 0 || Leases.Count > 0;
+
+    private static (SensorScope Scope, TimeSpan Interval) Plan() =>
+        SensorPolicy.Plan(Leases.Select(l => l.Wanted), _users, _background, SystemInfo.OnBattery);
+
     private static void Loop()
     {
-        var computer = new Computer
+        while (true)
         {
-            IsCpuEnabled = true,
-            IsGpuEnabled = true,
-            IsMemoryEnabled = true,
-            IsMotherboardEnabled = true,
-            IsStorageEnabled = true,
-            IsControllerEnabled = true,
-        };
-        try
-        {
-            computer.Open();
-            Log.Info($"Sensores abertos ({computer.Hardware.Count} componentes, PawnIO: {PawnIoInstalled}).");
-            var idleSince = DateTime.MaxValue;
-            while (true)
+            int? faultAt = null;
+            Computer? computer = null;
+            try
             {
+                computer = new Computer();
+                Session(computer);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Sensores pararam.", ex);
                 lock (Gate)
                 {
-                    // Sem ninguém olhando por 15 s: desliga (não fica gastando CPU à toa).
-                    if (_users == 0)
+                    faultAt = _acquires;
+                }
+            }
+            finally
+            {
+                try
+                {
+                    computer?.Close();
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            lock (Gate)
+            {
+                _readings = [];
+                _summary = null;
+
+                // Quem chegou durante o fechamento viu a thread viva: ela recomeça em vez de sair.
+                if (!InUse || faultAt == _acquires)
+                {
+                    _thread = null;
+                    return;
+                }
+            }
+        }
+    }
+
+    /// <summary>Lê até ninguém precisar mais (ou dar erro).</summary>
+    private static void Session(Computer computer)
+    {
+        (SensorScope Scope, TimeSpan Interval) plan;
+        lock (Gate)
+        {
+            plan = Plan();
+        }
+
+        var applied = plan.Scope;
+        new ComputerOptions(applied).ApplyTo(computer);
+        computer.Open();
+        Log.Info($"Sensores abertos ({computer.Hardware.Count} componentes, PawnIO: {PawnIoInstalled}).");
+        TimeSpan? idleSince = null, lastRead = null;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            TimeSpan wait;
+            lock (Gate)
+            {
+                if (InUse)
+                {
+                    idleSince = null;
+                    plan = Plan();
+                }
+                else
+                {
+                    // Ninguém olhando: continua como estava por 15 s e aí desliga (não fica gastando CPU à toa).
+                    idleSince ??= clock.Elapsed;
+                    if (clock.Elapsed - idleSince > IdleTimeout)
                     {
-                        if (idleSince == DateTime.MaxValue)
-                        {
-                            idleSince = DateTime.UtcNow;
-                        }
-                        else if (DateTime.UtcNow - idleSince > TimeSpan.FromSeconds(15))
-                        {
-                            _thread = null;
-                            break;
-                        }
-                    }
-                    else
-                    {
-                        idleSince = DateTime.MaxValue;
+                        return;
                     }
                 }
 
-                Read(computer);
-                Updated?.Invoke();
-                Thread.Sleep(1000);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Sensores pararam.", ex);
-            lock (Gate)
-            {
-                _thread = null;
-            }
-        }
-        finally
-        {
-            try
-            {
-                computer.Close();
-            }
-            catch (Exception)
-            {
+                wait = lastRead is { } read && plan.Scope == applied ? plan.Interval - (clock.Elapsed - read) : TimeSpan.Zero;
+                if (idleSince is { } since)
+                {
+                    var left = IdleTimeout - (clock.Elapsed - since) + TimeSpan.FromMilliseconds(1);
+                    wait = wait < left ? wait : left;
+                }
             }
 
-            _summary = null;
+            if (wait > TimeSpan.Zero)
+            {
+                // Acorda antes se os pedidos mudarem. O teto deixa a bateria ser conferida de vez em quando.
+                Changed.WaitOne(wait < MaxWait ? wait : MaxWait);
+                continue;
+            }
+
+            if (plan.Scope != applied)
+            {
+                new ComputerOptions(plan.Scope).ApplyTo(computer);
+                applied = plan.Scope;
+            }
+
+            Read(computer);
+            lastRead = clock.Elapsed;
+            Updated?.Invoke();
         }
     }
 
@@ -196,6 +392,7 @@ public static class SensorHub
 
         _readings = list;
         _summary = Summarize(list);
+        Volatile.Write(ref _readAt, DateTime.UtcNow.Ticks);
     }
 
     private static void Collect(IHardware hw, List<SensorReading> list)
@@ -247,7 +444,8 @@ public static class SensorHub
                 kind,
                 value * scale,
                 (s.Min ?? value) * scale,
-                (s.Max ?? value) * scale));
+                (s.Max ?? value) * scale,
+                s.Identifier.ToString()));
         }
     }
 
@@ -329,10 +527,22 @@ public static class SensorHub
         return null;
     }
 
+    /// <summary>Onde o driver não serve ou não cabe ao Vapt decidir (ARM64, máquina virtual, PC de empresa), nem oferece.</summary>
+    public static bool CanOfferPawnIo =>
+        !PawnIoInstalled
+        && System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.X64
+        && !DomainMachine.IsManaged
+        && !DomainMachine.IsVirtual;
+
+    // PawnIO.Setup 2.2.0
+    private const string PawnIoHash = "1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032";
+
+    internal static bool IsOfficialPawnIo(Stream file) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(file)) == PawnIoHash;
+
     /// <summary>
     /// Instala o PawnIO em silêncio pelo instalador oficial que vem junto com o Vapt
     /// (PawnIO_setup.exe -install -silent). Pede administrador (UAC) se o Vapt não estiver elevado.
-    /// Sem o instalador ao lado do exe, tenta pelo winget.
+    /// O arquivo é conferido antes de executar.
     /// </summary>
     public static async Task<bool> InstallPawnIoAsync()
     {
@@ -341,6 +551,14 @@ public static class SensorHub
         {
             try
             {
+                // O arquivo fica aberto até o fim: o que foi conferido é o que executa.
+                using var file = new FileStream(setup, FileMode.Open, FileAccess.Read, FileShare.Read);
+                if (!IsOfficialPawnIo(file))
+                {
+                    Log.Error("PawnIO: o instalador não é o original; não foi executado.");
+                    return false;
+                }
+
                 using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(setup, "-install -silent")
                 {
                     UseShellExecute = true,
@@ -363,13 +581,7 @@ public static class SensorHub
             }
         }
 
-        if (Apps.WingetUpdates.WingetPath is not { } winget)
-        {
-            return false;
-        }
-
-        var r = await ProcessRunner.RunAsync(winget, "install --id namazso.PawnIO --exact --silent --accept-package-agreements --accept-source-agreements --disable-interactivity");
-        Log.Info($"PawnIO: winget código {r.ExitCode}");
-        return r.ExitCode is 0 or -1978335189 || PawnIoInstalled;
+        // Sem o instalador conferido ao lado do exe, não baixa outro por conta própria.
+        return false;
     }
 }

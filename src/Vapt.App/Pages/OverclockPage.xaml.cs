@@ -15,6 +15,7 @@ public sealed partial class OverclockPage : Page
     public OverclockPage()
     {
         InitializeComponent();
+        Ui.Tabular(CoreText, MemText, PowerText, TempText);
         var admin = Elevation.IsAdministrator;
         if (!admin)
         {
@@ -58,10 +59,10 @@ public sealed partial class OverclockPage : Page
         }
 
         GpuName.Text = g.Name;
-        CoreText.Text = $"{g.CoreMHz} MHz (máx {g.MaxCoreMHz})";
-        MemText.Text = $"{g.MemMHz} MHz";
-        PowerText.Text = $"{g.PowerW:0} W de {g.PowerLimitW:0} W";
-        TempText.Text = $"{g.TempC} °C · ventoinha {g.FanPercent}%";
+        Ui.SetText(CoreText, $"{g.CoreMHz} MHz (máx {g.MaxCoreMHz})");
+        Ui.SetText(MemText, $"{g.MemMHz} MHz");
+        Ui.SetText(PowerText, $"{g.PowerW:0} W de {g.PowerLimitW:0} W");
+        Ui.SetText(TempText, $"{g.TempC} °C · ventoinha {g.FanPercent}%");
         CapText.Text = g.Throttle;
 
         if (!_sliderReady && g.PowerMaxW > 0)
@@ -164,9 +165,9 @@ public sealed partial class OverclockPage : Page
         }
         else if (cpu.Contains("Intel", StringComparison.OrdinalIgnoreCase))
         {
-            Tip("Intel sem K: sem overclock", "Esse processador é travado. O que dá para fazer: memória no XMP, plano de energia Alto desempenho (em Reparar) e uma refrigeração melhor para manter o turbo.", "");
+            Tip("Intel sem K: sem overclock", "Esse processador é travado. O que dá para fazer: memória no XMP, plano de energia Alto desempenho (em Reparar o Windows) e uma refrigeração melhor para manter o turbo.", "");
         }
 
-        Tip("Depois de qualquer mudança", "Rode o Stress test por 15 a 30 minutos. Travou, reiniciou ou apareceu erro de hardware = volte um passo.", "");
+        Tip("Depois de qualquer mudança", "Rode o Stress por 15 a 30 minutos. Travou, reiniciou ou apareceu erro de hardware = volte um passo.", "");
     }
 }

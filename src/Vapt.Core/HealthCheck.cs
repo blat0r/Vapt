@@ -43,17 +43,61 @@ public sealed class Finding
     public string? Page { get; init; }
 
     public string? FixLabel { get; init; }
+
+    /// <summary>O que vai acontecer, para a confirmação ("apagar 2,8 GB de temporários").</summary>
+    public string? Promise { get; init; }
+
+    /// <summary>Ajustes que o conserto aplica (dá para desfazer). Vazio = apaga arquivos, não tem volta.</summary>
+    public IReadOnlyList<string> Tweaks { get; init; } = [];
+
+    /// <summary>Ajustes que o conserto de fato mudou, mesmo se parou no meio (preenchido por ele).</summary>
+    public List<string> Applied { get; } = [];
+
+    /// <summary>Espaço que o conserto liberou (preenchido por ele).</summary>
+    public long Freed { get; set; }
+
+    /// <summary>A peça do desenho a que se refere.</summary>
+    public string? PartId { get; set; }
+
+    /// <summary>A palavra do aviso no desenho ("cheio", "muito quente"). Nula = sem âmbar.</summary>
+    public string? Word { get; set; }
+
+    public FindingGroup Group =>
+        SafeForFixAll && Fix is not null ? FindingGroup.Automatic
+        : Level == FindingLevel.Info && Weight == 0 ? FindingGroup.Information
+        : FindingGroup.NeedsYou;
+}
+
+public enum FindingGroup
+{
+    /// <summary>"Corrijo para você".</summary>
+    Automatic,
+
+    /// <summary>"Precisa de você".</summary>
+    NeedsYou,
+
+    /// <summary>Só informação, não baixa a nota.</summary>
+    Information,
 }
 
 public sealed record HealthReport(int Score, IReadOnlyList<Finding> Findings)
 {
+    /// <summary>Quantos problemas (informação não conta).</summary>
+    public int Problems => Findings.Count(f => f.Group != FindingGroup.Information);
+
     public string Verdict => Score switch
     {
-        >= 90 => "Seu PC está em ótima forma",
-        >= 75 => "Seu PC está bem, com alguns ajustes possíveis",
-        >= 55 => "Dá para deixar seu PC bem mais leve",
-        _ => "Seu PC precisa de uma faxina",
+        >= 90 => "Seu PC está em ordem.",
+        >= 70 => Problems == 1 ? "Dá para melhorar 1 coisa." : $"Dá para melhorar {Problems} coisas.",
+        _ => "Seu PC precisa de atenção.",
     };
+
+    /// <summary>O relatório sem o que já foi resolvido, com a nota refeita.</summary>
+    public static HealthReport Of(IEnumerable<Finding> findings)
+    {
+        var list = findings.ToList();
+        return new HealthReport(Math.Clamp(100 - list.Sum(f => f.Weight), 0, 100), list);
+    }
 }
 
 /// <summary>
@@ -65,13 +109,27 @@ public static class HealthCheck
     /// <summary>Ajustes da sua conta que entram no "Corrigir tudo" (não precisam de admin, desfazíveis).</summary>
     private static readonly string[] PrivacyBasics = ["ads-id", "tailored", "suggestions", "inking", "bing-search"];
 
+    /// <summary>Aplica só o que ainda não está ligado e anota o que mudou, mesmo se parar no meio.</summary>
+    private static async Task ApplyAsync(List<Finding> findings, string id, IEnumerable<Tweak> tweaks)
+    {
+        var applied = findings.First(f => f.Id == id).Applied;
+        foreach (var t in tweaks)
+        {
+            if (!await TweakEngine.IsAppliedAsync(t))
+            {
+                await TweakEngine.ApplyAsync(t);
+                applied.Add(t.Id);
+            }
+        }
+    }
+
     public static async Task<HealthReport> RunAsync(CancellationToken cancellation = default)
     {
         var findings = new List<Finding>();
         var admin = Elevation.IsAdministrator;
 
         // 1) Lixo seguro.
-        var safeItems = CleanupCatalog.Build().Where(i => i.Risk == CleanupRisk.Safe && i.DefaultOn && (!i.NeedsAdmin || admin)).ToList();
+        var safeItems = CleanupCatalog.Build().Where(i => i.Risk == CleanupRisk.Safe && i.DefaultOn && i.Id != "recycle" && (!i.NeedsAdmin || admin)).ToList();
         long junk = 0;
         foreach (var item in safeItems)
         {
@@ -84,13 +142,14 @@ public static class HealthCheck
             {
                 Id = "junk",
                 Title = $"{Bytes.Format(junk)} de arquivos inúteis",
-                Detail = "Temporários, cache dos navegadores, relatórios de erro e a Lixeira.",
+                Detail = "Temporários, cache dos navegadores e relatórios de erro.",
                 Glyph = "",
                 Level = junk > 2L * 1024 * 1024 * 1024 ? FindingLevel.Important : FindingLevel.Suggestion,
                 Weight = junk > 5L * 1024 * 1024 * 1024 ? 15 : junk > 1L * 1024 * 1024 * 1024 ? 10 : 5,
                 SafeForFixAll = true,
                 FixLabel = "Limpar",
                 Page = "cleanup",
+                Promise = $"Apagar {Bytes.Format(junk)} de arquivos temporários e caches. Apagado não tem volta.",
                 Fix = async ct =>
                 {
                     long freed = 0;
@@ -99,6 +158,36 @@ public static class HealthCheck
                         freed += (await CleanupEngine.CleanAsync(item, ct)).FreedBytes;
                     }
 
+                    findings.First(f => f.Id == "junk").Freed = freed;
+                    return $"{Bytes.Format(freed)} liberados";
+                },
+            });
+        }
+
+        // A Lixeira fica à parte: pode ter coisa que a pessoa ainda quer.
+        if (CleanupCatalog.Build().FirstOrDefault(i => i.Id == "recycle") is { } recycle
+            && await CleanupEngine.ScanAsync(recycle, cancellation) is { Bytes: > 200L * 1024 * 1024 } bin)
+        {
+            findings.Add(new Finding
+            {
+                Id = "recycle",
+                Title = $"{Bytes.Format(bin.Bytes)} na Lixeira",
+                Detail = "Dê uma olhada antes: o que sair de lá não volta.",
+                Glyph = "\uE74D",
+                Level = FindingLevel.Info,
+                FixLabel = "Esvaziar",
+                Page = "cleanup",
+                Promise = $"Esvaziar a Lixeira ({Bytes.Format(bin.Bytes)}). Você já apagou isto; esvaziar não tem volta.",
+                Fix = async ct =>
+                {
+                    var result = await CleanupEngine.CleanAsync(recycle, ct);
+                    var freed = result.FreedBytes;
+                    if (result.Deleted <= 0 && result.Skipped > 0)
+                    {
+                        throw new InvalidOperationException("O Windows não esvaziou a Lixeira.");
+                    }
+
+                    findings.First(f => f.Id == "recycle").Freed = freed;
                     return $"{Bytes.Format(freed)} liberados";
                 },
             });
@@ -149,7 +238,7 @@ public static class HealthCheck
         var pending = new List<Tweak>();
         foreach (var id in PrivacyBasics)
         {
-            if (TweakCatalog.Available.FirstOrDefault(t => t.Id == id) is { } t && !await TweakEngine.IsAppliedAsync(t))
+            if (TweakCatalog.Available.FirstOrDefault(t => t.Id == id) is { } t && (admin || !t.NeedsAdmin) && !await TweakEngine.IsAppliedAsync(t))
             {
                 pending.Add(t);
             }
@@ -167,14 +256,12 @@ public static class HealthCheck
                 SafeForFixAll = true,
                 FixLabel = "Aplicar",
                 Page = "debloat",
+                Promise = "Desligar coleta de dados da sua conta: " + string.Join(", ", pending.Select(p => p.Name)) + ".",
+                Tweaks = pending.Select(p => p.Id).ToList(),
                 Fix = async _ =>
                 {
-                    foreach (var t in pending)
-                    {
-                        await TweakEngine.ApplyAsync(t);
-                    }
-
-                    return $"{pending.Count} ajustes aplicados";
+                    await ApplyAsync(findings, "privacy", pending);
+                    return pending.Count == 1 ? "1 ajuste aplicado" : $"{pending.Count} ajustes aplicados";
                 },
             });
         }
@@ -195,7 +282,9 @@ public static class HealthCheck
                 FixLabel = "Desligar",
                 Page = "debloat",
                 NeedsAdmin = true,
-                Fix = admin ? async _ => { await TweakEngine.ApplyAsync(recallTweak); return "Recall parou de capturar"; } : null,
+                Promise = $"Desligar o Recall (ele fotografa a tela a cada poucos segundos). O Windows pode apagar as capturas já salvas ({Bytes.Format(recall.SnapshotBytes)}), e isso não volta.",
+                Tweaks = [recallTweak.Id],
+                Fix = admin ? async _ => { await ApplyAsync(findings, "recall", [recallTweak]); return "Recall parou de capturar"; } : null,
             });
         }
 
@@ -247,7 +336,9 @@ public static class HealthCheck
                 FixLabel = "Desligar",
                 Page = "tweaks",
                 NeedsAdmin = true,
-                Fix = admin ? async _ => { await TweakEngine.ApplyAsync(TweakCatalog.All.First(t => t.Id == "hibernate")); return $"{Bytes.Format(hiberSize)} liberados"; } : null,
+                Promise = "Desligar a hibernação e a Inicialização Rápida.",
+                Tweaks = ["hibernate"],
+                Fix = admin ? async _ => { await ApplyAsync(findings, "hibernate", [TweakCatalog.All.First(t => t.Id == "hibernate")]); return $"{Bytes.Format(hiberSize)} liberados"; } : null,
             });
         }
 
@@ -265,7 +356,9 @@ public static class HealthCheck
                 SafeForFixAll = true,
                 FixLabel = "Ligar",
                 Page = "tweaks",
-                Fix = async _ => { await TweakEngine.ApplyAsync(storageSense); return "Sensor ligado"; },
+                Promise = "Ligar o Sensor de Armazenamento: o Windows passa a apagar sozinho temporários e itens antigos da Lixeira. O que ele apagar não volta.",
+                Tweaks = [storageSense.Id],
+                Fix = async _ => { await ApplyAsync(findings, "storage-sense", [storageSense]); return "Sensor ligado"; },
             });
         }
 

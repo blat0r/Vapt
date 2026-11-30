@@ -59,9 +59,9 @@ public sealed partial class SensorsPage : Page
     {
         if (!Elevation.IsAdministrator)
         {
-            Header.Children.Insert(2, Ui.AdminBar("sensors", "Temperatura, clock e consumo do processador e da placa-mãe só aparecem com o Vapt aberto como administrador. A placa de vídeo já aparece."));
+            Header.Children.Insert(1, Ui.AdminBar("sensors", "Temperatura, clock e consumo do processador e da placa-mãe só aparecem com o Vapt aberto como administrador. A placa de vídeo já aparece."));
         }
-        else if (!SensorHub.PawnIoInstalled)
+        else if (SensorHub.CanOfferPawnIo)
         {
             var bar = new InfoBar
             {
@@ -83,7 +83,7 @@ public sealed partial class SensorsPage : Page
                 bar.ActionButton = null;
             };
             bar.ActionButton = install;
-            Header.Children.Insert(2, bar);
+            Header.Children.Insert(1, bar);
         }
     }
 
@@ -106,7 +106,7 @@ public sealed partial class SensorsPage : Page
             Grid.SetRow(border, i / 4);
             Grid.SetColumn(border, i % 4);
             Tiles.Children.Add(border);
-            _tiles[tiles[i].Key] = (value, sub);
+            _tiles[tiles[i].Key] = (Ui.Tabular(value), Ui.Tabular(sub));
         }
     }
 
@@ -175,9 +175,9 @@ public sealed partial class SensorsPage : Page
                 _rows[key] = row;
             }
 
-            row.Value.Text = r.Format(r.Value);
-            row.Min.Text = r.Format(r.Min);
-            row.Max.Text = r.Format(r.Max);
+            Ui.SetText(row.Value, r.Format(r.Value));
+            Ui.SetText(row.Min, r.Format(r.Min));
+            Ui.SetText(row.Max, r.Format(r.Max));
         }
 
         ApplyFilter();
@@ -186,8 +186,8 @@ public sealed partial class SensorsPage : Page
     private void SetTile(string key, string value, string sub)
     {
         var (v, s) = _tiles[key];
-        v.Text = value;
-        s.Text = sub;
+        Ui.SetText(v, value);
+        Ui.SetText(s, sub);
     }
 
     private Row AddRow(SensorReading r)
@@ -250,7 +250,7 @@ public sealed partial class SensorsPage : Page
         grid.Children.Add(min);
         grid.Children.Add(max);
         group.Children.Add(grid);
-        return new Row { Grid = grid, Value = value, Min = min, Max = max, Kind = r.Kind, Name = r.Name };
+        return new Row { Grid = grid, Value = Ui.Tabular(value), Min = Ui.Tabular(min), Max = Ui.Tabular(max), Kind = r.Kind, Name = r.Name };
     }
 
     private void OnSearch(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ApplyFilter();

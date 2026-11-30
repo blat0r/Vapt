@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Vapt.Core.Data;
 
 namespace Vapt.Core.Debloat;
 
@@ -144,15 +146,21 @@ public static class DebloatEngine
 
     // ── Apps removidos (para mostrar como reinstalar) ────────────────────
 
-    public sealed record RemovedApp(string Id, string Name, DateTime When);
+    public sealed record RemovedApp(string Id, string Name, DateTime When)
+    {
+        /// <summary>Campos que uma versão futura gravou e esta não conhece; voltam intactos no Save.</summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Extra { get; init; }
+    }
 
     public static IReadOnlyList<RemovedApp> Removed()
     {
+        // Só para mostrar: se o arquivo estiver travado, a lista aparece vazia.
         try
         {
-            return File.Exists(RemovedFile) ? JsonSerializer.Deserialize<List<RemovedApp>>(File.ReadAllText(RemovedFile)) ?? [] : [];
+            return SharedData.ReadList<RemovedApp>(RemovedFile);
         }
-        catch (Exception ex) when (ex is IOException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return [];
         }
@@ -160,16 +168,18 @@ public static class DebloatEngine
 
     private static void RememberRemoved(BloatApp app)
     {
-        var list = Removed().Where(r => r.Id != app.Id).ToList();
+        // Ler-e-gravar sob a trava, sem engolir erro de leitura: arquivo ilegível aborta em vez de ser sobrescrito.
+        using var _ = SharedData.Lock();
+        var list = SharedData.ReadList<RemovedApp>(RemovedFile).Where(r => r.Id != app.Id).ToList();
         list.Add(new RemovedApp(app.Id, app.Name, DateTime.Now));
-        Directory.CreateDirectory(AppPaths.DataDirectory);
-        File.WriteAllText(RemovedFile, JsonSerializer.Serialize(list));
+        SharedData.Write(RemovedFile, list);
     }
 
     public static void ForgetRemoved(string id)
     {
-        var list = Removed().Where(r => r.Id != id).ToList();
-        File.WriteAllText(RemovedFile, JsonSerializer.Serialize(list));
+        using var _ = SharedData.Lock();
+        var list = SharedData.ReadList<RemovedApp>(RemovedFile).Where(r => r.Id != id).ToList();
+        SharedData.Write(RemovedFile, list);
     }
 
     /// <summary>Link da Loja para reinstalar (busca pelo nome).</summary>

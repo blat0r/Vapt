@@ -1,0 +1,54 @@
+name: Publicar beta da 2.0
+
+# Só com a tag v2.0.0-beta.N. Sai como pré-lançamento, no canal "beta" do Velopack: quem está na
+# versão estável não recebe, e a "latest" do GitHub continua sendo a 1.x.
+on:
+  push:
+    tags: ['v2.0.0-beta.*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Conferir a tag com a versão
+        shell: pwsh
+        run: |
+          $versao = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($versao -notmatch '^2\.0\.0-beta\.\d+$' -or $env:GITHUB_REF_NAME -cne "v$versao") {
+            Write-Error "A tag '$env:GITHUB_REF_NAME' não é a beta v$versao. Nada foi publicado."
+            exit 1
+          }
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Velopack
+        run: dotnet tool install -g vpk --version 1.2.161
+
+      - name: Instalador do canal beta
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/pack.ps1 -Version ($env:GITHUB_REF_NAME -replace '^v', '') -Channel beta -SkipSmoke -Delta
+
+      - name: Pré-lançamento
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = $env:GITHUB_REF_NAME -replace '^v', ''
+          $dir = 'artifacts/releases'
+          $files = @("$dir/Vapt.App-beta-Setup.exe", "$dir/Vapt.App-beta-Portable.zip", "$dir/releases.beta.json", "$dir/assets.beta.json") +
+            @(Get-ChildItem $dir -Filter "Vapt.App-$v-*.nupkg" | ForEach-Object FullName)
+          foreach ($f in $files) { if (-not (Test-Path $f)) { Write-Error "Faltou $f"; exit 1 } }
+          gh release create $env:GITHUB_REF_NAME @files --title "Vapt $v (teste)" --notes-file "docs/notas/$env:GITHUB_REF_NAME.md" --prerelease --latest=false

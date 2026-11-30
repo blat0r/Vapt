@@ -5,22 +5,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tk="using:CommunityToolkit.WinUI.Controls">
 
-    <ScrollViewer Padding="{StaticResource PageContentPadding}">
-        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Margin="0,24,0,0" Spacing="{StaticResource SettingsCardSpacing}">
-            <TextBlock Margin="0,0,0,8" Style="{StaticResource TitleTextBlockStyle}" Text="Configurações" />
-
-            <TextBlock Margin="1,0,0,6" Style="{StaticResource BodyStrongTextBlockStyle}" Text="Aparência" />
-            <tk:SettingsCard Description="Claro, escuro ou igual ao Windows." Header="Tema">
-                <tk:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE790;" />
-                </tk:SettingsCard.HeaderIcon>
-                <ComboBox x:Name="ThemeBox" MinWidth="200" SelectionChanged="OnThemeChanged">
-                    <ComboBoxItem Content="Usar a configuração do sistema" />
-                    <ComboBoxItem Content="Claro" />
-                    <ComboBoxItem Content="Escuro" />
-                </ComboBox>
-            </tk:SettingsCard>
-
+    <ScrollViewer>
+        <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+        <Grid>
+        <StackPanel Margin="36,0,36,36" MaxWidth="{StaticResource PageMaxWidth}" Spacing="{StaticResource SettingsCardSpacing}">
             <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Segurança" />
             <tk:SettingsCard Description="Antes da primeira otimização de sistema de cada sessão. Recomendado." Header="Ponto de restauração antes de otimizar">
                 <tk:SettingsCard.HeaderIcon>
@@ -47,6 +35,26 @@
                 <ToggleSwitch x:Name="AlwaysAdminToggle" Toggled="OnAlwaysAdminToggled" />
             </tk:SettingsCard>
 
+            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Aparência" />
+            <tk:SettingsCard Description="A entrada do Início, a aproximação das peças e as ventoinhas girando." Header="Animações">
+                <tk:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE916;" />
+                </tk:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="AnimationsBox" MinWidth="170" SelectionChanged="OnAnimationsChanged">
+                    <ComboBoxItem Content="Seguir o Windows" />
+                    <ComboBoxItem Content="Reduzidas" />
+                    <ComboBoxItem Content="Desligadas" />
+                </ComboBox>
+            </tk:SettingsCard>
+
+            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Histórico" />
+            <tk:SettingsExpander x:Name="HistoryExpander" Header="O que o Vapt já corrigiu">
+                <tk:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE81C;" />
+                </tk:SettingsExpander.HeaderIcon>
+            </tk:SettingsExpander>
+            <InfoBar x:Name="HistoryBar" IsClosable="True" />
+
             <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Atualizações" />
             <tk:SettingsCard x:Name="UpdateCard" Description="Procura versões novas no GitHub e baixa sozinho. Você escolhe a hora de reiniciar." Header="Atualizar automaticamente">
                 <tk:SettingsCard.HeaderIcon>
@@ -71,15 +79,17 @@
                         </tk:SettingsCard.HeaderIcon>
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="blat0r" />
                     </tk:SettingsCard>
-                    <tk:SettingsCard Description="Lista de apps baseada no Win11Debloat (MIT). Ajustes conferidos com WinUtil e privacy.sexy." Header="Créditos">
-                        <tk:SettingsCard.HeaderIcon>
-                            <FontIcon Glyph="&#xE8F1;" />
-                        </tk:SettingsCard.HeaderIcon>
-                    </tk:SettingsCard>
                     <tk:SettingsCard Description="Registros do que o Vapt fez (limpezas, otimizações, pendrive)." Header="Pasta de logs" IsClickEnabled="True" Click="OnOpenLogs" />
-                    <tk:SettingsCard Description="Valores originais guardados para desfazer as otimizações." Header="Backup das otimizações" IsClickEnabled="True" Click="OnOpenData" />
+                    <tk:SettingsCard Description="Valores originais guardados para desfazer as otimizações." Header="Backup das otimizações" IsClickEnabled="True" Click="OnOpenData" x:Name="BackupCard" />
+                    <tk:SettingsCard x:Name="UnblockCard" Description="Ele foi guardado à parte. Liberar deixa você aplicar ajustes de novo, mas os ajustes que já estavam aplicados não poderão ser desfeitos pelo Vapt." Header="O backup das otimizações estava danificado" Visibility="Collapsed">
+                        <tk:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE7BA;" />
+                        </tk:SettingsCard.HeaderIcon>
+                        <Button Click="OnUnblock" Content="Liberar ajustes" />
+                    </tk:SettingsCard>
                 </tk:SettingsExpander.Items>
             </tk:SettingsExpander>
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

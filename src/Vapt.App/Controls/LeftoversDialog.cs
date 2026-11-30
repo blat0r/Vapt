@@ -40,6 +40,11 @@ internal static class LeftoversDialog
                 Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
             });
+            if (!item.Confident)
+            {
+                Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(text, "O Vapt não sabe de qual programa é. Melhor deixar.");
+            }
+
             var check = new CheckBox { IsChecked = item.Confident, Content = text, HorizontalAlignment = HorizontalAlignment.Stretch };
             ToolTipService.SetToolTip(check, item.Path);
             checks.Add((item, check));

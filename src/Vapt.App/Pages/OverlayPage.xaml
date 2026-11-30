@@ -5,16 +5,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tk="using:CommunityToolkit.WinUI.Controls">
 
-    <ScrollViewer Padding="{StaticResource PageContentPadding}">
-        <StackPanel x:Name="Body" MaxWidth="{StaticResource PageMaxWidth}" Margin="0,24,0,0" Spacing="{StaticResource SettingsCardSpacing}">
-            <StackPanel Margin="0,0,0,8" Spacing="4">
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Overlay de FPS" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="FPS, tempo de quadro, 1% low, GPU e CPU num cantinho da tela enquanto você joga. Mede pelo próprio Windows, sem injetar nada no jogo (sem risco de anticheat)."
-                    TextWrapping="Wrap" />
-            </StackPanel>
+    <ScrollViewer>
+        <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+        <Grid>
+        <StackPanel x:Name="Body" Margin="36,16,36,36" MaxWidth="{StaticResource PageMaxWidth}" Spacing="{StaticResource SettingsCardSpacing}">
+            <TextBlock
+                Margin="0,0,0,8"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="FPS, tempo de quadro, 1% low, GPU e CPU num cantinho da tela enquanto você joga. Mede pelo próprio Windows, sem injetar nada no jogo (sem risco de anticheat)."
+                TextWrapping="Wrap" />
 
             <tk:SettingsCard Description="Atalho: Ctrl + Shift + O mostra e esconde durante o jogo. Funciona em janela e janela sem borda (em tela cheia exclusiva o Windows não deixa nada por cima)." Header="Mostrar overlay">
                 <tk:SettingsCard.HeaderIcon>
@@ -62,5 +62,6 @@
                 <Slider x:Name="ScaleSlider" Width="200" Maximum="1.75" Minimum="0.75" StepFrequency="0.05" ValueChanged="OnScale" />
             </tk:SettingsCard>
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

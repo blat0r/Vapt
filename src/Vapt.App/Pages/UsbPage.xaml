@@ -12,17 +12,18 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Margin="{StaticResource PageHeaderMargin}">
-            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Pendrive" />
+        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Margin="36,16,36,0">
             <TextBlock
-                Margin="0,4,0,12"
+                Margin="0,0,0,12"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource BodyTextBlockStyle}"
                 Text="Formate um pendrive ou crie um pendrive de instalação do Windows ou Linux." />
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" Padding="36,0,36,16">
-            <StackPanel x:Name="Body" MaxWidth="{StaticResource PageMaxWidth}" Spacing="{StaticResource SettingsCardSpacing}">
+        <ScrollViewer Grid.Row="1">
+            <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+            <Grid>
+            <StackPanel x:Name="Body" Margin="36,0,36,16" MaxWidth="{StaticResource PageMaxWidth}" Spacing="{StaticResource SettingsCardSpacing}">
                 <StackPanel.ChildrenTransitions>
                     <TransitionCollection>
                         <EntranceThemeTransition FromVerticalOffset="24" IsStaggeringEnabled="True" />
@@ -154,6 +155,7 @@
                     <ToggleSwitch x:Name="VerifyToggle" IsOn="True" />
                 </tk:SettingsCard>
             </StackPanel>
+            </Grid>
         </ScrollViewer>
 
         <!-- Status fixo embaixo, como no Rufus. -->

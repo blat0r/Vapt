@@ -10,6 +10,8 @@
 param(
     [ValidateSet('win-x64', 'win-arm64')][string]$Runtime = 'win-x64',
     [string]$Version,
+    # "beta" gera o canal de teste: quem está no estável não vê esta versão.
+    [ValidateSet('win', 'beta')][string]$Channel = 'win',
     # No GitHub Actions não há área de trabalho para abrir a janela de verificação.
     [switch]$SkipSmoke,
     # Baixa o pacote da versão anterior do GitHub para gerar a atualização delta (só o que mudou).
@@ -21,20 +23,28 @@ if (-not $Version) {
     $Version = ([xml](Get-Content (Join-Path $root 'Directory.Build.props'))).Project.PropertyGroup.Version
 }
 
+# Prévia só no canal beta, e versão final só no estável.
+if (($Version -match '-') -ne ($Channel -eq 'beta')) { Write-Error "A versão $Version não combina com o canal $Channel."; exit 1 }
+
 $platform = $Runtime -replace '^win-', ''
 $out = Join-Path $root "artifacts\Vapt-$Runtime"
 $releases = Join-Path $root 'artifacts\releases'
 $env:Path += ";$env:USERPROFILE\.dotnet\tools"
 
-Get-Process Vapt -ErrorAction SilentlyContinue | Stop-Process -Force
+# Só o Vapt desta pasta de saída travaria a compilação; o instalado (ou qualquer outro) não é tocado.
+. (Join-Path $PSScriptRoot 'parar-vapt.ps1')
+Stop-VaptFromPath (Join-Path $out 'Vapt.exe')
 if (Test-Path $releases) { Remove-Item $releases -Recurse -Force }
 if ($Delta) {
     $token = if ($env:GITHUB_TOKEN) { $env:GITHUB_TOKEN } else { (& gh auth token 2>$null) }
-    vpk download github --repoUrl 'https://github.com/blat0r/Vapt' --token $token --outputDir $releases
+    $pre = @(if ($Channel -eq 'beta') { '--pre' })
+    vpk download github --repoUrl 'https://github.com/blat0r/Vapt' --channel $Channel --token $token --outputDir $releases @pre
     if ($LASTEXITCODE) { Write-Warning 'Sem versão anterior no GitHub: só o pacote completo.' }
 }
 
-# 1) Testes.
+# 1) Testes. O FluentAliasTests lê o generic.xaml do pacote do WinUI: precisa do Vapt.App restaurado (mesmo RID do build abaixo).
+dotnet restore (Join-Path $root 'src\Vapt.App\Vapt.App.csproj') -r $Runtime -p:Platform=$platform --nologo -v q
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
 dotnet test (Join-Path $root 'tests\Vapt.Core.Tests') -c Release --nologo -v q
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
@@ -63,6 +73,7 @@ vpk pack `
     --icon (Join-Path $root 'assets\Vapt.ico') `
     --shortcuts 'Desktop,StartMenuRoot' `
     --runtime $Runtime `
+    --channel $Channel `
     --msi `
     --instLocation PerMachine `
     --outputDir $releases

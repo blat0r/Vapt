@@ -4,16 +4,15 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <ScrollViewer Padding="{StaticResource PageContentPadding}">
-        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Margin="0,24,0,0" Spacing="12">
-            <StackPanel Spacing="4">
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Rede" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Descubra por que o jogo está com lag: o teste mede o ping, a oscilação e a perda até o roteador e até a internet, além da velocidade. Leva uns 30 segundos."
-                    TextWrapping="Wrap" />
-            </StackPanel>
+    <ScrollViewer>
+        <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+        <Grid>
+        <StackPanel Margin="36,16,36,36" MaxWidth="{StaticResource PageMaxWidth}" Spacing="12">
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="Descubra por que o jogo está com lag: o teste diz se o problema está na sua casa ou no provedor, e mede a velocidade. Leva uns 30 segundos."
+                TextWrapping="Wrap" />
 
             <Border Padding="24,20" Style="{StaticResource CardBorderStyle}">
                 <Grid ColumnSpacing="20">
@@ -50,5 +49,6 @@
             </Grid>
             <StackPanel x:Name="Details" Spacing="{StaticResource SettingsCardSpacing}" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

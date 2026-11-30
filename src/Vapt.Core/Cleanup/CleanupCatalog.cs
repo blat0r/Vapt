@@ -28,6 +28,9 @@ public sealed class CleanupItem
 
     public bool NeedsAdmin { get; init; }
 
+    /// <summary>O que a pessoa perde, dito antes ("esvaziar não tem volta"). Nulo = o Windows e os apps recriam.</summary>
+    public string? Warning { get; init; }
+
     public bool DefaultOn { get; init; } = true;
 
     /// <summary>Pastas a esvaziar (o conteúdo, não a pasta).</summary>
@@ -82,8 +85,10 @@ public static class CleanupCatalog
         {
             Id = "recycle",
             Name = "Lixeira",
-            Description = "Esvazia a Lixeira de todas as unidades.",
+            Description = "O que você já apagou, de todas as unidades.",
             Glyph = "\uE74D",
+            Warning = "Você já apagou isto. Esvaziar não tem volta.",
+            DefaultOn = false,
             CustomScan = _ => Task.FromResult(RecycleBin.Query()),
             CustomClean = _ => Task.FromResult(RecycleBin.Empty()),
         },
@@ -99,7 +104,8 @@ public static class CleanupCatalog
         {
             Id = "thumbnails",
             Name = "Miniaturas do Explorador",
-            Description = "Cache de miniaturas de fotos e vídeos. O Explorador refaz quando você abrir as pastas.",
+            Description = "Miniaturas de fotos e vídeos. O Explorador refaz quando você abrir as pastas.",
+            Warning = "As pastas de fotos abrem mais devagar na primeira vez.",
             Glyph = "\uE91B",
             Risk = CleanupRisk.Caution,
             DefaultOn = false,
@@ -122,8 +128,9 @@ public static class CleanupCatalog
         new()
         {
             Id = "shader-cache",
-            Name = "Cache de shaders",
-            Description = "DirectX, NVIDIA e AMD. Libera espaço, mas jogos podem engasgar na primeira vez que abrirem.",
+            Name = "Preparação dos jogos (shaders)",
+            Description = "O que a placa de vídeo deixou pronto para os jogos abrirem mais rápido.",
+            Warning = "Os jogos podem engasgar na primeira vez que abrirem.",
             Glyph = "\uE7FC",
             Risk = CleanupRisk.Caution,
             DefaultOn = false,
@@ -188,7 +195,8 @@ public static class CleanupCatalog
         {
             Id = "old-logs",
             Name = "Logs antigos do Windows",
-            Description = "Arquivos .log e .etl com mais de 15 dias em C:\\Windows\\Logs.",
+            Description = "Registros do Windows com mais de 15 dias.",
+            Warning = "Se o PC deu problema há pouco tempo, o suporte pode pedir estes registros.",
             Glyph = "\uE9F9",
             NeedsAdmin = true,
             Risk = CleanupRisk.Caution,

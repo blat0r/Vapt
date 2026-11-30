@@ -118,38 +118,43 @@ public static class GameBoost
         return apps.OrderByDescending(a => a.Suggested).ThenByDescending(a => a.MemoryBytes).ToList();
     }
 
-    /// <summary>Fecha os programas. Com janela: pede para fechar; sem janela: encerra.</summary>
+    /// <summary>
+    /// Fecha os programas. Se algum processo dele tem janela, só pede para fechar (a pessoa decide se
+    /// salva) e não encerra os irmãos: no navegador e no chat é neles que está o que foi digitado.
+    /// Sem janela nenhuma, encerra. Confere na hora, não pela lista.
+    /// </summary>
     public static (List<string> Closed, List<string> NotClosed) Close(IEnumerable<BackgroundApp> apps)
     {
         var closed = new List<string>();
         var failed = new List<string>();
+        var session = Process.GetCurrentProcess().SessionId;
         foreach (var app in apps)
         {
+            var procs = Process.GetProcessesByName(app.ProcessName).Where(p => Safe(() => p.SessionId == session)).ToList();
+            var windows = procs.Where(p => Safe(() => p.MainWindowHandle != 0)).ToList();
             var ok = true;
-            foreach (var p in Process.GetProcessesByName(app.ProcessName))
+            // Apareceu janela depois da lista: a confirmação dizia "encerra", então não mexe.
+            if (windows.Count > 0 && !app.HasWindow)
             {
-                using (p)
+                ok = false;
+            }
+            else
+            {
+                foreach (var p in windows.Count > 0 ? windows : procs)
                 {
-                    try
-                    {
-                        if (p.MainWindowHandle != 0)
-                        {
-                            p.CloseMainWindow();
-                            if (!p.WaitForExit(4000))
-                            {
-                                ok = false; // provavelmente perguntou "salvar?": o usuário decide
-                            }
-                        }
-                        else
+                    ok &= windows.Count > 0
+                        ? Safe(() => p.CloseMainWindow() && p.WaitForExit(4000)) // não saiu: deve ter perguntado "salvar?"
+                        : Safe(() =>
                         {
                             p.Kill();
-                        }
-                    }
-                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
-                    {
-                        ok = false;
-                    }
+                            return true;
+                        });
                 }
+            }
+
+            foreach (var p in procs)
+            {
+                p.Dispose();
             }
 
             (ok ? closed : failed).Add(app.Title);
@@ -157,5 +162,17 @@ public static class GameBoost
 
         Log.Info($"Turbo para jogar: fechou {closed.Count}, ficaram {failed.Count}.");
         return (closed, failed);
+    }
+
+    private static bool Safe(Func<bool> test)
+    {
+        try
+        {
+            return test();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+            return false;
+        }
     }
 }

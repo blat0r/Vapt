@@ -10,8 +10,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel x:Name="Header" MaxWidth="{StaticResource PageMaxWidth}" Margin="36,24,36,8" Spacing="8">
-            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Sensores" />
+        <StackPanel x:Name="Header" MaxWidth="{StaticResource PageMaxWidth}" Margin="36,16,36,8" Spacing="8">
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource BodyTextBlockStyle}"
@@ -54,10 +53,13 @@
             </Grid>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" Padding="36,0,36,36">
-            <Grid MaxWidth="{StaticResource PageMaxWidth}">
+        <ScrollViewer Grid.Row="1">
+            <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+            <Grid>
+            <Grid Margin="36,0,36,36" MaxWidth="{StaticResource PageMaxWidth}">
                 <ProgressRing x:Name="Ring" Margin="0,40,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" IsActive="True" />
                 <StackPanel x:Name="Groups" Spacing="12" />
+            </Grid>
             </Grid>
         </ScrollViewer>
     </Grid>

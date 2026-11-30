@@ -1,4 +1,4 @@
-using System.Text.Json;
+using Vapt.Core.Data;
 using Microsoft.Win32;
 
 namespace Vapt.Core.Tweaks;
@@ -10,46 +10,21 @@ namespace Vapt.Core.Tweaks;
 /// </summary>
 public static class TweakEngine
 {
-    private sealed class Journal
-    {
-        /// <summary>Valor original por "caminho\nome": null = não existia.</summary>
-        public Dictionary<string, JournalValue?> Registry { get; set; } = [];
-
-        /// <summary>Start original de cada serviço.</summary>
-        public Dictionary<string, int> Services { get; set; } = [];
-
-        public HashSet<string> Applied { get; set; } = [];
-    }
-
-    private sealed record JournalValue(string Kind, string Data);
-
     private static readonly Lock Gate = new();
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    private static Journal Load()
-    {
-        try
-        {
-            if (File.Exists(AppPaths.BackupFile))
-            {
-                return JsonSerializer.Deserialize<Journal>(File.ReadAllText(AppPaths.BackupFile)) ?? new();
-            }
-        }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
-        {
-            Log.Error("backup.json ilegível.", ex);
-        }
+    /// <summary>
+    /// Há um backup danificado guardado à parte (backup.corrupt-*.json): novos ajustes ficam bloqueados.
+    /// Vale entre execuções e processos, porque o próprio arquivo de quarentena é a marca.
+    /// </summary>
+    public static bool JournalCorrupt => TweakJournal.IsBlocked(AppPaths.DataDirectory);
 
-        return new();
-    }
+    /// <summary>Libera novos ajustes depois de o usuário conferir o backup danificado (guarda a evidência).</summary>
+    public static void UnblockJournal() => TweakJournal.Unblock(AppPaths.DataDirectory);
 
-    private static void Save(Journal journal)
-    {
-        Directory.CreateDirectory(AppPaths.DataDirectory);
-        var temp = AppPaths.BackupFile + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(journal, Json));
-        File.Move(temp, AppPaths.BackupFile, overwrite: true);
-    }
+    // Toda leitura-e-regravação passa por aqui: backup danificado ou bloqueado nunca vira diário vazio.
+    private static TweakJournal Load() => TweakJournal.LoadForChange(AppPaths.BackupFile);
+
+    private static void Save(TweakJournal journal) => TweakJournal.Save(AppPaths.BackupFile, journal);
 
     public static async Task<bool> IsAppliedAsync(Tweak tweak)
     {
@@ -92,9 +67,20 @@ public static class TweakEngine
             throw new UnauthorizedAccessException("Esta otimização precisa do Vapt aberto como administrador.");
         }
 
+        if (JournalCorrupt)
+        {
+            throw new JournalBlockedException();
+        }
+
         lock (Gate)
         {
+            using var _ = SharedData.Lock();
             var journal = Load();
+            if (JournalCorrupt)
+            {
+                throw new JournalBlockedException();
+            }
+
             foreach (var op in tweak.Registry)
             {
                 // Só o primeiro original vale: aplicar duas vezes não perde o valor de fábrica.
@@ -115,9 +101,31 @@ public static class TweakEngine
             journal.Applied.Add(tweak.Id);
             Save(journal);
 
-            foreach (var op in tweak.Registry)
+            try
             {
-                Write(op);
+                foreach (var op in tweak.Registry)
+                {
+                    Write(op);
+                }
+            }
+            catch
+            {
+                // O Windows recusou no meio: volta o que já foi escrito e não marca como aplicado.
+                foreach (var op in tweak.Registry)
+                {
+                    try
+                    {
+                        Restore(op, journal.Registry.GetValueOrDefault(op.Id));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warn($"Voltar {op.Id}: {ex.Message}");
+                    }
+                }
+
+                journal.Applied.Remove(tweak.Id);
+                Save(journal);
+                throw;
             }
         }
 
@@ -128,10 +136,46 @@ public static class TweakEngine
 
         if (tweak.ApplyCustom is not null && !await tweak.ApplyCustom())
         {
+            // Não pegou: volta o que foi escrito e não conta como aplicado.
+            try
+            {
+                Dictionary<string, int> services;
+                lock (Gate)
+                {
+                    using var _ = SharedData.Lock();
+                    var journal = Load();
+                    foreach (var op in tweak.Registry)
+                    {
+                        Restore(op, journal.Registry.GetValueOrDefault(op.Id));
+                        journal.Registry.Remove(op.Id);
+                    }
+
+                    services = tweak.DisableServices.Where(journal.Services.ContainsKey).ToDictionary(s => s, s => journal.Services[s]);
+                    foreach (var s in tweak.DisableServices)
+                    {
+                        journal.Services.Remove(s);
+                    }
+
+                    journal.Applied.Remove(tweak.Id);
+                    Save(journal);
+                }
+
+                foreach (var (service, start) in services)
+                {
+                    await SetServiceStartAsync(service, start, stop: false);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Voltar {tweak.Id}.", ex);
+            }
+
+            Changed?.Invoke(tweak.Id);
             throw new InvalidOperationException($"O Windows recusou \"{tweak.Name}\".");
         }
 
         Log.Info($"Otimização aplicada: {tweak.Id}");
+        Changed?.Invoke(tweak.Id);
     }
 
     public static async Task RevertAsync(Tweak tweak)
@@ -144,13 +188,18 @@ public static class TweakEngine
         Dictionary<string, int> services;
         lock (Gate)
         {
+            using var _ = SharedData.Lock();
+            if (JournalCorrupt)
+            {
+                throw new JournalBlockedException();
+            }
+
             var journal = Load();
             foreach (var op in tweak.Registry)
             {
                 if (journal.Registry.TryGetValue(op.Id, out var original))
                 {
                     Restore(op, original);
-                    journal.Registry.Remove(op.Id);
                 }
                 else
                 {
@@ -160,13 +209,6 @@ public static class TweakEngine
             }
 
             services = tweak.DisableServices.ToDictionary(s => s, s => journal.Services.GetValueOrDefault(s, 3));
-            foreach (var s in tweak.DisableServices)
-            {
-                journal.Services.Remove(s);
-            }
-
-            journal.Applied.Remove(tweak.Id);
-            Save(journal);
         }
 
         foreach (var (service, start) in services)
@@ -179,7 +221,40 @@ public static class TweakEngine
             throw new InvalidOperationException($"O Windows recusou desfazer \"{tweak.Name}\".");
         }
 
+        // Só esquece o original depois que tudo voltou: se algo falhar, dá para tentar de novo.
+        lock (Gate)
+        {
+            using var _ = SharedData.Lock();
+            var journal = Load();
+            foreach (var op in tweak.Registry)
+            {
+                journal.Registry.Remove(op.Id);
+            }
+
+            foreach (var s in tweak.DisableServices)
+            {
+                journal.Services.Remove(s);
+            }
+
+            journal.Applied.Remove(tweak.Id);
+            Save(journal);
+        }
+
         Log.Info($"Otimização desfeita: {tweak.Id}");
+        Changed?.Invoke(tweak.Id);
+    }
+
+    /// <summary>Um ajuste acabou de ser aplicado ou desfeito, por qualquer tela.</summary>
+    public static event Action<string>? Changed;
+
+    /// <summary>Como AppliedIds, mas um erro de leitura não vira "nada aplicado".</summary>
+    internal static IReadOnlySet<string> AppliedIdsOrThrow()
+    {
+        lock (Gate)
+        {
+            using var _ = SharedData.Lock();
+            return Load().Applied;
+        }
     }
 
     /// <summary>Otimizações marcadas como aplicadas pelo Vapt (para "Desfazer tudo").</summary>
@@ -187,7 +262,20 @@ public static class TweakEngine
     {
         lock (Gate)
         {
-            return Load().Applied;
+            try
+            {
+                return Load().Applied;
+            }
+            catch (JournalBlockedException)
+            {
+                // Quem chama confere TweakEngine.JournalCorrupt e mostra o bloqueio.
+                return new HashSet<string>();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Só para mostrar o estado; quem grava nunca engole esse erro.
+                return new HashSet<string>();
+            }
         }
     }
 
@@ -212,7 +300,7 @@ public static class TweakEngine
         };
     }
 
-    private static JournalValue? Read(RegOp op)
+    private static TweakJournalValue? Read(RegOp op)
     {
         using var key = op.Root.OpenSubKey(op.SubKey);
         if (key?.GetValue(op.Name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not { } value)
@@ -227,7 +315,7 @@ public static class TweakEngine
             string[] lines => string.Join('\0', lines),
             _ => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "",
         };
-        return new JournalValue(kind.ToString(), data);
+        return new TweakJournalValue(kind.ToString(), data);
     }
 
     private static void Write(RegOp op)
@@ -243,7 +331,7 @@ public static class TweakEngine
         k.SetValue(op.Name, op.Value, op.Kind);
     }
 
-    private static void Restore(RegOp op, JournalValue? original)
+    private static void Restore(RegOp op, TweakJournalValue? original)
     {
         if (original is null)
         {
@@ -277,7 +365,13 @@ public static class TweakEngine
 
         lock (Gate)
         {
+            using var _ = SharedData.Lock();
             var journal = Load();
+            if (JournalCorrupt)
+            {
+                throw new JournalBlockedException();
+            }
+
             if (!journal.Services.ContainsKey(service) && ServiceStart(service) is int current)
             {
                 journal.Services[service] = current;
@@ -305,6 +399,12 @@ public static class TweakEngine
         int start;
         lock (Gate)
         {
+            using var _ = SharedData.Lock();
+            if (JournalCorrupt)
+            {
+                throw new JournalBlockedException();
+            }
+
             var journal = Load();
             start = journal.Services.GetValueOrDefault(service, fallback);
             journal.Services.Remove(service);

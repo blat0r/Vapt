@@ -16,6 +16,11 @@ public static class Program
             .OnBeforeUninstallFastCallback(_ => Installation.OnUninstall())
             .Run();
 
+        if (!SingleInstance.TryClaim(args))
+        {
+            return;
+        }
+
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(callback =>
         {
