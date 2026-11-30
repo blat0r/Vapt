@@ -13,7 +13,7 @@ public sealed partial class StartupPage : Page
         InitializeComponent();
         if (!Elevation.IsAdministrator)
         {
-            Body.Children.Insert(2, Ui.AdminBar("startup", "Itens de \"todos os usuários\" só podem ser mudados como administrador."));
+            Body.Children.Insert(1, Ui.AdminBar("startup", "Itens de \"todos os usuários\" só podem ser mudados como administrador."));
         }
 
         Load();
@@ -98,6 +98,7 @@ public sealed partial class StartupPage : Page
             }
         };
 
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, entry.Name);
         var more = new Button
         {
             Content = new FontIcon { Glyph = "", FontSize = 14 },
@@ -134,6 +135,7 @@ public sealed partial class StartupPage : Page
         menu.Items.Add(copy);
         menu.Items.Add(new MenuFlyoutSeparator());
         menu.Items.Add(remove);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(more, "Mais ações: " + entry.Name);
         more.Flyout = menu;
 
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };

@@ -38,8 +38,17 @@ public sealed partial class TreemapView : UserControl
     private DateTime _zoomStart;
     private const double ZoomMs = 220;
 
-    /// <summary>"Segoe UI Variable" só existe no Windows 11; no 10 a fonte do sistema é a Segoe UI.</summary>
-    private static readonly string MapFont = Core.SystemInfo.IsWindows11 ? "Segoe UI Variable Text" : "Segoe UI";
+    /// <summary>
+    /// Fonte do tema. O Win2D não aceita ms-appx no app não empacotado (lança ArgumentException ao desenhar),
+    /// então vai o caminho do arquivo; sem o arquivo, ou com '#' no caminho (separador da família), fica a do sistema.
+    /// </summary>
+    private static readonly string MapFont = FindMapFont();
+
+    private static string FindMapFont()
+    {
+        var file = Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "SchibstedGrotesk-Variable.ttf");
+        return File.Exists(file) && !file.Contains('#') ? file + "#Schibsted Grotesk" : "Segoe UI";
+    }
 
     public TreemapView()
     {

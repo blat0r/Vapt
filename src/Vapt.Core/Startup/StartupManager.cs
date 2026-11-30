@@ -1,4 +1,7 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Win32;
+using Vapt.Core.Data;
 
 namespace Vapt.Core.Startup;
 
@@ -115,7 +118,12 @@ public static class StartupManager
         Log.Info($"Inicialização: {entry.Name} {(enabled ? "ligado" : "desligado")}.");
     }
 
-    public sealed record RemovedEntry(string Name, string Command, StartupSource Source, string? BackupFile, DateTime When);
+    public sealed record RemovedEntry(string Name, string Command, StartupSource Source, string? BackupFile, DateTime When)
+    {
+        /// <summary>Campos que uma versão futura gravou e esta não conhece; voltam intactos no Save.</summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Extra { get; init; }
+    }
 
     private static string RemovedFile => Path.Combine(AppPaths.DataDirectory, "startup-removed.json");
 
@@ -123,22 +131,24 @@ public static class StartupManager
 
     public static IReadOnlyList<RemovedEntry> Removed()
     {
+        // Só para mostrar: se o arquivo estiver travado, a lista aparece vazia.
         try
         {
-            return File.Exists(RemovedFile)
-                ? System.Text.Json.JsonSerializer.Deserialize<List<RemovedEntry>>(File.ReadAllText(RemovedFile)) ?? []
-                : [];
+            return SharedData.ReadList<RemovedEntry>(RemovedFile);
         }
-        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return [];
         }
     }
 
-    private static void SaveRemoved(List<RemovedEntry> list)
+    /// <summary>Ler-e-gravar sob a trava, sem engolir erro de leitura: arquivo ilegível aborta em vez de ser sobrescrito.</summary>
+    private static void UpdateRemoved(Action<List<RemovedEntry>> change)
     {
-        Directory.CreateDirectory(AppPaths.DataDirectory);
-        File.WriteAllText(RemovedFile, System.Text.Json.JsonSerializer.Serialize(list));
+        using var _ = SharedData.Lock();
+        var list = SharedData.ReadList<RemovedEntry>(RemovedFile);
+        change(list);
+        SharedData.Write(RemovedFile, list);
     }
 
     /// <summary>Volta um item removido para a inicialização (como estava).</summary>
@@ -163,7 +173,7 @@ public static class StartupManager
                 break;
         }
 
-        SaveRemoved(Removed().Where(r => !(r.Name == removed.Name && r.Source == removed.Source)).ToList());
+        UpdateRemoved(list => list.RemoveAll(r => r.Name == removed.Name && r.Source == removed.Source));
         Log.Info($"Inicialização: {removed.Name} restaurado.");
     }
 
@@ -178,9 +188,7 @@ public static class StartupManager
             File.Copy(entry.Command, backup, overwrite: true);
         }
 
-        var list = Removed().ToList();
-        list.Add(new RemovedEntry(entry.Name, entry.Command, entry.Source, backup, DateTime.Now));
-        SaveRemoved(list);
+        UpdateRemoved(list => list.Add(new RemovedEntry(entry.Name, entry.Command, entry.Source, backup, DateTime.Now)));
 
         switch (entry.Source)
         {

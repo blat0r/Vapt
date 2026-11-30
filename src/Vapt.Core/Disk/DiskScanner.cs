@@ -84,7 +84,10 @@ public sealed class DiskScanner
             t.Join();
         }
 
+        CompactName.Forget();
         Elapsed = DateTime.UtcNow - started;
+        // Devolve o que a varredura usou de passagem.
+        GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         Finished = !cancellation.IsCancellationRequested;
         Log.Info($"Varredura de {RootPath}: {ScannedFiles:N0} arquivos, {ScannedDirectories:N0} pastas em {Elapsed.TotalSeconds:0.0}s.");
     }

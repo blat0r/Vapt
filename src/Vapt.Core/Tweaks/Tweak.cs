@@ -45,6 +45,9 @@ public sealed class Tweak
 
     public TweakRisk Risk { get; init; }
 
+    /// <summary>O que se perde ao ligar, em palavras de gente (só nos de Atenção).</summary>
+    public string? Warning { get; init; }
+
     public IReadOnlyList<RegOp> Registry { get; init; } = [];
 
     /// <summary>Serviços desligados (Start=4) ao aplicar; o tipo anterior vai para o diário.</summary>
@@ -70,5 +73,10 @@ public sealed class Tweak
     /// <summary>Para otimizações por comando: se precisam de administrador (padrão: sim).</summary>
     public bool CustomNeedsAdmin { get; init; } = true;
 
-    public bool NeedsAdmin => Registry.Any(r => r.IsMachine) || DisableServices.Count > 0 || (ApplyCustom is not null && CustomNeedsAdmin);
+    // As chaves "Policies" da conta também só aceitam escrita de administrador.
+    private static bool IsPolicy(RegOp r) =>
+        r.SubKey.StartsWith(@"Software\Policies", StringComparison.OrdinalIgnoreCase)
+        || r.SubKey.Contains(@"\CurrentVersion\Policies", StringComparison.OrdinalIgnoreCase);
+
+    public bool NeedsAdmin => Registry.Any(r => r.IsMachine || IsPolicy(r)) || DisableServices.Count > 0 || (ApplyCustom is not null && CustomNeedsAdmin);
 }

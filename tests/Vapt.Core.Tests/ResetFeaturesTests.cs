@@ -29,7 +29,7 @@ public class ResetFeaturesTests
     public void Network_verdict_detects_bufferbloat()
     {
         var r = NetworkTest.Judge(Ping("Roteador", 2), [Ping("Cloudflare", 15)], 20, 300, 50, 160, "Cabo");
-        Assert.Contains(r.Reasons, s => s.Contains("Bufferbloat"));
+        Assert.Contains(r.Reasons, s => s.Contains("O ping sobe quando alguém usa a internet"));
     }
 
     [Fact]

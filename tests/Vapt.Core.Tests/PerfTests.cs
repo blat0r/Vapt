@@ -2,6 +2,7 @@ using Vapt.Core.Perf;
 
 namespace Vapt.Core.Tests;
 
+[Collection("SensorHub")]
 public class PerfTests
 {
     [Fact]

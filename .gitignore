@@ -6,3 +6,5 @@ artifacts/
 .vscode/
 *.swp
 TestResults/
+
+.superpowers/

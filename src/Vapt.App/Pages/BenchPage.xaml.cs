@@ -14,6 +14,7 @@ public sealed partial class BenchPage : Page
     public BenchPage()
     {
         InitializeComponent();
+        Ui.Tabular(CpuMultiScore, CpuMultiBest, CpuSingleScore, CpuSingleBest, GpuScore, GpuDetail);
         ShowBests();
         ShowHistory();
         Unloaded += (_, _) =>
@@ -25,8 +26,8 @@ public sealed partial class BenchPage : Page
 
     private void ShowBests()
     {
-        CpuMultiBest.Text = BenchHistory.Best(CpuMulti) is { } m ? $"recorde {m.Score:N0}" : "";
-        CpuSingleBest.Text = BenchHistory.Best(CpuSingle) is { } s ? $"recorde {s.Score:N0}" : "";
+        Ui.SetText(CpuMultiBest, BenchHistory.Best(CpuMulti) is { } m ? $"recorde {m.Score:N0}" : "");
+        Ui.SetText(CpuSingleBest, BenchHistory.Best(CpuSingle) is { } s ? $"recorde {s.Score:N0}" : "");
     }
 
     private void ShowHistory()
@@ -41,7 +42,7 @@ public sealed partial class BenchPage : Page
 
         foreach (var e in all.Take(12))
         {
-            var score = new TextBlock { Text = $"{e.Score:N0}", Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], VerticalAlignment = VerticalAlignment.Center };
+            var score = Ui.Tabular(new TextBlock { Text = $"{e.Score:N0}", Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], VerticalAlignment = VerticalAlignment.Center });
             History.Children.Add(Ui.Card(e.Test, $"{e.When:dd/MM/yyyy HH:mm} · {e.Detail}", e.Test.StartsWith("CPU") ? "" : "", score));
         }
     }
@@ -61,9 +62,9 @@ public sealed partial class BenchPage : Page
         try
         {
             var multi = await CpuWork.BenchAsync(true, new Progress<double>(p => CpuProgress.Value = p * 0.7), _cpuCts.Token);
-            CpuMultiScore.Text = $"{multi.Score:N0}";
+            Ui.SetText(CpuMultiScore, $"{multi.Score:N0}");
             var single = await CpuWork.BenchAsync(false, new Progress<double>(p => CpuProgress.Value = 0.7 + p * 0.3), _cpuCts.Token);
-            CpuSingleScore.Text = $"{single.Score:N0}";
+            Ui.SetText(CpuSingleScore, $"{single.Score:N0}");
             var name = SystemInfo.CpuName;
             BenchHistory.Add(new BenchEntry(CpuMulti, multi.Score, $"{name} · {multi.Threads} threads · {multi.Seconds:0.0} s", DateTime.Now));
             BenchHistory.Add(new BenchEntry(CpuSingle, single.Score, $"{name} · {single.Seconds:0.0} s", DateTime.Now));
@@ -100,33 +101,33 @@ public sealed partial class BenchPage : Page
         _gpuCts = new CancellationTokenSource();
         GpuButtonText.Text = "Parar";
         GpuProgress.Visibility = Visibility.Visible;
-        GpuScore.Text = "…";
-        GpuDetail.Text = "Uma janela abre com a cena. Não mexa no PC durante o teste.";
+        Ui.SetText(GpuScore, "…");
+        Ui.SetText(GpuDetail, "Uma janela abre com a cena. Não mexa no PC durante o teste.");
         try
         {
             var r = await GpuRenderer.RunAsync(GpuMode.Benchmark, w, h, TimeSpan.FromSeconds(seconds),
                 new Progress<(double Fraction, double Fps)>(p => GpuProgress.Value = p.Fraction), _gpuCts.Token);
             if (!r.Completed)
             {
-                GpuScore.Text = "—";
-                GpuDetail.Text = "Teste interrompido (a janela foi fechada).";
+                Ui.SetText(GpuScore, "—");
+                Ui.SetText(GpuDetail, "Teste interrompido (a janela foi fechada).");
                 return;
             }
 
             GpuLabel.Text = $"Nota em {label}";
-            GpuScore.Text = $"{r.Score:N0}";
-            GpuDetail.Text = $"{r.AvgFps:0.0} FPS médios · mínimo {r.MinFps:0} · {r.Adapter}";
+            Ui.SetText(GpuScore, $"{r.Score:N0}");
+            Ui.SetText(GpuDetail, $"{r.AvgFps:0.0} FPS médios · mínimo {r.MinFps:0} · {r.Adapter}");
             BenchHistory.Add(new BenchEntry($"GPU 3D {label}", r.Score, $"{r.Adapter} · {r.AvgFps:0.0} FPS · {seconds} s", DateTime.Now));
             ShowHistory();
         }
         catch (OperationCanceledException)
         {
-            GpuScore.Text = "—";
+            Ui.SetText(GpuScore, "—");
         }
         catch (Exception ex)
         {
-            GpuScore.Text = "—";
-            GpuDetail.Text = "O teste não abriu: " + ex.Message;
+            Ui.SetText(GpuScore, "—");
+            Ui.SetText(GpuDetail, "O teste não abriu: " + ex.Message);
         }
         finally
         {

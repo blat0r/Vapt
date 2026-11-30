@@ -11,5 +11,8 @@ public static class AppPaths
     /// <summary>Valores originais guardados antes de aplicar uma otimização (para desfazer).</summary>
     public static string BackupFile => Path.Combine(DataDirectory, "backup.json");
 
+    /// <summary>Lista das peças do PC (sem leituras), para o desenho abrir na hora.</summary>
+    public static string HardwareFile => Path.Combine(DataDirectory, "v2", "hardware.json");
+
     public static string SettingsFile => Path.Combine(DataDirectory, "settings.json");
 }

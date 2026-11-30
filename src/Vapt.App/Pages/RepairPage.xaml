@@ -5,11 +5,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tk="using:CommunityToolkit.WinUI.Controls">
 
-    <ScrollViewer Padding="{StaticResource PageContentPadding}">
-        <StackPanel x:Name="Body" MaxWidth="{StaticResource PageMaxWidth}" Margin="0,24,0,0" Spacing="{StaticResource SettingsCardSpacing}">
-            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Reparar" />
+    <ScrollViewer>
+        <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+        <Grid>
+        <StackPanel x:Name="Body" Margin="36,16,36,36" MaxWidth="{StaticResource PageMaxWidth}" Spacing="{StaticResource SettingsCardSpacing}">
             <TextBlock
-                Margin="0,4,0,8"
+                Margin="0,0,0,8"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource BodyTextBlockStyle}"
                 Text="Consertos para quando o Windows está estranho: arquivos corrompidos, ícones errados, internet travando. Tudo com as ferramentas do próprio Windows."
@@ -75,5 +76,6 @@
                 </StackPanel>
             </tk:SettingsCard>
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

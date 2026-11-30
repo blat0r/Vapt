@@ -5,16 +5,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tk="using:CommunityToolkit.WinUI.Controls">
 
-    <ScrollViewer Padding="{StaticResource PageContentPadding}">
-        <StackPanel x:Name="Body" MaxWidth="{StaticResource PageMaxWidth}" Margin="0,24,0,0" Spacing="{StaticResource SettingsCardSpacing}">
-            <StackPanel Margin="0,0,0,8" Spacing="4">
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Stress test" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Carga máxima para ver se o PC aguenta sem travar e sem esquentar demais: bom depois de montar, trocar pasta térmica ou fazer overclock. Para sozinho no limite de temperatura."
-                    TextWrapping="Wrap" />
-            </StackPanel>
+    <ScrollViewer>
+        <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+        <Grid>
+        <StackPanel x:Name="Body" Margin="36,16,36,36" MaxWidth="{StaticResource PageMaxWidth}" Spacing="{StaticResource SettingsCardSpacing}">
+            <TextBlock
+                Margin="0,0,0,8"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="Carga máxima para ver se o PC aguenta sem travar e sem esquentar demais: bom depois de montar, trocar pasta térmica ou fazer overclock. Para sozinho no limite de temperatura."
+                TextWrapping="Wrap" />
 
             <tk:SettingsCard Description="Todas as threads em contas de ponto flutuante (AVX), o que mais esquenta." Header="Processador">
                 <tk:SettingsCard.HeaderIcon>
@@ -22,7 +22,7 @@
                 </tk:SettingsCard.HeaderIcon>
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <TextBlock VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Parar em" />
-                    <ComboBox x:Name="CpuLimit" MinWidth="90" SelectedIndex="1">
+                    <ComboBox x:Name="CpuLimit" AutomationProperties.Name="Parar o processador em" MinWidth="90" SelectedIndex="1">
                         <ComboBoxItem Content="85 °C" />
                         <ComboBoxItem Content="90 °C" />
                         <ComboBoxItem Content="95 °C" />
@@ -36,7 +36,7 @@
                 </tk:SettingsCard.HeaderIcon>
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <TextBlock VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Parar em" />
-                    <ComboBox x:Name="GpuLimit" MinWidth="90" SelectedIndex="1">
+                    <ComboBox x:Name="GpuLimit" AutomationProperties.Name="Parar a placa de vídeo em" MinWidth="90" SelectedIndex="1">
                         <ComboBoxItem Content="80 °C" />
                         <ComboBoxItem Content="85 °C" />
                         <ComboBoxItem Content="90 °C" />
@@ -105,5 +105,6 @@
 
             <InfoBar x:Name="ResultBar" Margin="0,8,0,0" IsClosable="True" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

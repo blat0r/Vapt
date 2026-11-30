@@ -78,10 +78,10 @@ public sealed partial class NetworkPage : Page
         var best = r.Internet.Where(p => p.Answered).OrderBy(p => p.Avg).FirstOrDefault();
         var tiles = new (string Title, string Value, string Sub)[]
         {
-            ("Download", r.DownloadMbps is { } d ? $"{d:N0} Mb/s" : "—", "baixar"),
-            ("Upload", r.UploadMbps is { } u ? $"{u:N0} Mb/s" : "—", "enviar e fazer live"),
-            ("Ping", best is not null ? $"{best.Avg:0} ms" : "—", best is not null ? $"oscilação {best.Jitter:0} ms" : ""),
-            ("Ping com a linha cheia", r.LoadedPingMs is { } l ? $"{l:0} ms" : "—", "durante o download"),
+            ("Baixar", r.DownloadMbps is { } d ? $"{d:N0} Mb/s" : "—", r.DownloadMbps is { } dv ? NetworkTest.SpeedVerdict(dv) : "não deu para medir"),
+            ("Enviar", r.UploadMbps is { } u ? $"{u:N0} Mb/s" : "—", "mandar arquivos e fazer live"),
+            ("Ping", best is not null ? $"{best.Avg:0} ms" : "—", best is not null ? best.Avg <= 40 ? "ótimo para jogos" : best.Avg <= 80 ? "bom" : "alto" : ""),
+            ("Ping com a internet em uso", r.LoadedPingMs is { } l ? $"{l:0} ms" : "—", "durante o download"),
         };
         for (var i = 0; i < tiles.Length; i++)
         {
@@ -105,18 +105,21 @@ public sealed partial class NetworkPage : Page
             Details.Children.Add(card);
         }
 
-        Details.Children.Add(new TextBlock { Text = "Detalhes", Style = S("SectionHeaderStyle") });
+        // Os números ficam guardados: quem quer, abre.
+        var more = new CommunityToolkit.WinUI.Controls.SettingsExpander { Header = "Ver detalhes", Description = "Números de cada medição", Margin = new Thickness(0, 16, 0, 0) };
         foreach (var p in new[] { r.Router }.Concat(r.Internet).Where(p => p is not null))
         {
             var text = p!.Answered
-                ? $"média {p.Avg:0.#} ms · mín {p.Min:0} · máx {p.Max:0} · oscilação {p.Jitter:0.#} ms · perda {p.LossPercent:0.#}%"
-                : "não respondeu (alguns roteadores bloqueiam ping)";
-            Details.Children.Add(Ui.Card($"{p.Name} ({p.Address})", text, p.Name == "Roteador" ? "" : "", null));
+                ? $"média {p.Avg:0.#} ms · mínimo {p.Min:0} · máximo {p.Max:0} · varia {p.Jitter:0.#} ms · perde {p.LossPercent:0.#}%"
+                : "não respondeu (alguns roteadores bloqueiam este teste)";
+            more.Items.Add(new CommunityToolkit.WinUI.Controls.SettingsCard { Header = $"{p.Name} ({p.Address})", Description = text });
         }
 
         if (r.DnsMs is { } dns)
         {
-            Details.Children.Add(Ui.Card("Tempo de DNS", $"{dns:0} ms para achar um endereço novo", "", null));
+            more.Items.Add(new CommunityToolkit.WinUI.Controls.SettingsCard { Header = "Tempo de DNS", Description = $"{dns:0} ms para achar um endereço novo" });
         }
+
+        Details.Children.Add(more);
     }
 }

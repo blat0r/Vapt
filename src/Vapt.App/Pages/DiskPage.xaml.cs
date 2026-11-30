@@ -23,6 +23,33 @@ public sealed partial class DiskPage : Page
     private static readonly Stack<DiskNode> Back = new();
     private static readonly Stack<DiskNode> Forward = new();
 
+    /// <summary>O mapa fica guardado por um tempo fora da página; depois é solto (num disco cheio são mais de 100 MB).</summary>
+    private static DispatcherQueueTimer? _forget;
+
+    private static void ForgetLater(Microsoft.UI.Dispatching.DispatcherQueue queue)
+    {
+        _forget?.Stop();
+        _forget = queue.CreateTimer();
+        _forget.IsRepeating = false;
+        _forget.Interval = TimeSpan.FromMinutes(2);
+        _forget.Tick += (_, _) =>
+        {
+            if (_scanner is { Finished: false } && _scanCts is { IsCancellationRequested: false })
+            {
+                ForgetLater(queue); // ainda varrendo
+                return;
+            }
+
+            _scanner = null;
+            _scanCts = null;
+            _view = null;
+            Back.Clear();
+            Forward.Clear();
+            Task.Run(() => GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true));
+        };
+        _forget.Start();
+    }
+
     private readonly DispatcherQueueTimer _timer;
     private CancellationTokenSource? _statsCts;
     private DiskNode? _selected;
@@ -47,11 +74,20 @@ public sealed partial class DiskPage : Page
         AddAccelerator(VirtualKey.F5, VirtualKeyModifiers.None, () => OnScan(this, new RoutedEventArgs()));
 
         LoadDrives();
-        Loaded += (_, _) => RestoreState();
+        Loaded += (_, _) =>
+        {
+            _forget?.Stop();
+            RestoreState();
+        };
         Unloaded += (_, _) =>
         {
             _timer.Stop();
             _statsCts?.Cancel();
+            Map.Root = null;
+            if (_scanner is not null)
+            {
+                ForgetLater(DispatcherQueue);
+            }
         };
     }
 
@@ -60,8 +96,8 @@ public sealed partial class DiskPage : Page
         var acc = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = key, Modifiers = mods };
         acc.Invoked += (_, e) =>
         {
-            // Backspace dentro do filtro apaga texto, não sobe de pasta.
-            if (key == VirtualKey.Back && FilterBox.FocusState != FocusState.Unfocused)
+            // Backspace e F5 dentro de uma caixa de texto (filtro ou busca do menu) não sobem de pasta nem varrem.
+            if (key is VirtualKey.Back or VirtualKey.F5 && Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(XamlRoot) is TextBox)
             {
                 return;
             }

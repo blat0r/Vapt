@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Vapt.Controls">
 
-    <Grid Padding="24,16,24,16" RowSpacing="10">
+    <Grid Padding="36,16,36,16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -14,28 +14,34 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Título e escolha do que analisar. -->
-        <Grid ColumnSpacing="8">
+        <!-- Descrição e escolha do que analisar. -->
+        <Grid ColumnSpacing="8" RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Espaço em disco" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource CaptionTextBlockStyle}"
-                    Text="Veja o que ocupa espaço. Duplo clique amplia uma pasta; botão direito traz as ações." />
-            </StackPanel>
+            <TextBlock
+                Grid.ColumnSpan="4"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="Veja o que ocupa espaço. Duplo clique amplia uma pasta; botão direito traz as ações."
+                TextWrapping="Wrap" />
             <ComboBox
-                x:Name="DriveBox"
-                Grid.Column="1"
+                x:Name="DriveBox" AutomationProperties.Name="Unidade"
+                Grid.Row="1"
+                Grid.ColumnSpan="2"
                 MinWidth="220"
+                HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 PlaceholderText="Unidade" />
             <Button
+                Grid.Row="1"
                 Grid.Column="2"
                 VerticalAlignment="Center"
                 Click="OnPickFolder"
@@ -44,6 +50,7 @@
             </Button>
             <Button
                 x:Name="ScanButton"
+                Grid.Row="1"
                 Grid.Column="3"
                 MinWidth="120"
                 VerticalAlignment="Center"
@@ -123,7 +130,9 @@
                         <TextBlock
                             HorizontalAlignment="Center"
                             Style="{StaticResource SubtitleTextBlockStyle}"
-                            Text="Escolha uma unidade e clique em Analisar" />
+                            Text="Escolha uma unidade e clique em Analisar"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
                         <TextBlock
                             HorizontalAlignment="Center"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"

@@ -174,7 +174,7 @@ public static class SystemReportBuilder
         return list;
     }
 
-    private static Dictionary<string, long> VramFromRegistry()
+    internal static Dictionary<string, long> VramFromRegistry()
     {
         var map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         try

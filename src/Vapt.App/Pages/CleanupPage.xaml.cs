@@ -19,6 +19,10 @@ public sealed partial class CleanupPage : Page
         public required SettingsCard Card { get; init; }
 
         public CleanupScan Scan { get; set; } = new(0, 0);
+
+        public bool WasEmpty { get; set; }
+
+        public bool Wanted { get; set; }
     }
 
     private readonly List<Row> _rows = [];
@@ -28,10 +32,11 @@ public sealed partial class CleanupPage : Page
     public CleanupPage()
     {
         InitializeComponent();
+        Ui.Tabular(TotalText);
         var items = CleanupCatalog.Build();
         if (!Elevation.IsAdministrator && items.Any(i => i.NeedsAdmin))
         {
-            Body.Children.Insert(1, Ui.AdminBar("cleanup", "Alguns itens (Windows Update, temporários do sistema) só podem ser limpos como administrador."));
+            Body.Children.Insert(0, Ui.AdminBar("cleanup", "Alguns itens (Windows Update, temporários do sistema) só podem ser limpos como administrador."));
         }
 
         foreach (var item in items)
@@ -55,6 +60,7 @@ public sealed partial class CleanupPage : Page
             Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
             Text = locked ? "Admin" : "…",
         };
+        Ui.Tabular(size);
         var check = new CheckBox
         {
             IsChecked = item.DefaultOn && !locked,
@@ -70,13 +76,13 @@ public sealed partial class CleanupPage : Page
         content.Children.Add(size);
         content.Children.Add(check);
 
-        var description = item.Description;
-        if (item.Risk == CleanupRisk.Caution)
+        var card = Ui.Card(item.Name, item.Description, item.Glyph, content);
+        if (item.Warning is { } warning)
         {
-            description += " (desmarcado por padrão)";
+            card.Description = Ui.WithWarning(item.Description, warning);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(check, warning);
         }
 
-        var card = Ui.Card(item.Name, description, item.Glyph, content);
         card.IsEnabled = !locked;
         card.IsClickEnabled = !locked;
         card.IsActionIconVisible = false;
@@ -105,9 +111,30 @@ public sealed partial class CleanupPage : Page
         {
             var tasks = _rows.Where(r => r.Check.IsEnabled).Select(async row =>
             {
-                row.Size.Text = "…";
+                Ui.SetText(row.Size, "…");
                 row.Scan = await CleanupEngine.ScanAsync(row.Item, token);
-                row.Size.Text = row.Scan.Bytes > 0 ? Bytes.Format(row.Scan.Bytes) : "Vazio";
+                // Vazio não se marca, e diz por quê.
+                var empty = row.Scan.Bytes <= 0;
+                Ui.SetText(row.Size, empty ? "Nada aqui" : Bytes.Format(row.Scan.Bytes));
+                row.Check.Opacity = empty ? 0.4 : 1;
+                row.Check.IsHitTestVisible = !empty;
+                row.Check.IsTabStop = !empty;
+                row.Card.IsClickEnabled = !empty;
+                if (empty && !row.WasEmpty)
+                {
+                    row.Wanted = row.Check.IsChecked == true;
+                }
+
+                if (empty)
+                {
+                    row.Check.IsChecked = false;
+                }
+                else if (row.WasEmpty)
+                {
+                    row.Check.IsChecked = row.Wanted; // a escolha da pessoa, não o padrão
+                }
+
+                row.WasEmpty = empty;
             });
             await Task.WhenAll(tasks);
         }
@@ -132,11 +159,15 @@ public sealed partial class CleanupPage : Page
 
         var chosen = _rows.Where(r => r.Check.IsChecked == true).ToList();
         var total = chosen.Sum(r => r.Scan.Bytes);
-        TotalText.Text = Bytes.Format(total);
+        Ui.SetText(TotalText, Bytes.Format(total));
         SummaryText.Text = chosen.Count == 0
             ? "Marque o que quer limpar."
             : $"podem ser liberados em {chosen.Count} {(chosen.Count == 1 ? "item" : "itens")}.";
         CleanButton.IsEnabled = total > 0;
+        CleanText.Text = total > 0 ? $"Limpar {Bytes.Format(total)}" : "Nada marcado";
+        GuaranteeText.Text = chosen.Any(r => r.Item.Id == "recycle")
+            ? "A Lixeira está marcada: o que estiver nela não volta. O resto dos seus arquivos não entra."
+            : "Seus arquivos, fotos, senhas e jogos não entram.";
     }
 
     private async void OnClean(object sender, RoutedEventArgs e)
@@ -153,18 +184,26 @@ public sealed partial class CleanupPage : Page
             return;
         }
 
+        var what = string.Join("\n", chosen.Select(r => $"• {r.Item.Name}: {Bytes.Format(r.Scan.Bytes)}" + (r.Item.Warning is { } w ? $". {w}" : "")));
+        if (!await Ui.ConfirmAsync(XamlRoot, $"Limpar {Bytes.Format(chosen.Sum(r => r.Scan.Bytes))}?", what + "\n\nO que for apagado não volta.", "Limpar", destructive: true))
+        {
+            return;
+        }
+
+        using var busy = App.BeginBusy();
         _cts = new CancellationTokenSource();
+        var token = _cts.Token;
         SetBusy(true, "Limpando…");
         long freed = 0, skipped = 0;
         try
         {
             foreach (var row in chosen)
             {
-                row.Size.Text = "Limpando…";
+                Ui.SetText(row.Size, "Limpando…");
                 var result = await CleanupEngine.CleanAsync(row.Item, _cts.Token);
                 freed += result.FreedBytes;
                 skipped += result.Skipped;
-                row.Size.Text = "Limpo";
+                Ui.SetText(row.Size, "Limpo");
             }
         }
         catch (OperationCanceledException)
@@ -175,8 +214,13 @@ public sealed partial class CleanupPage : Page
             SetBusy(false, null);
         }
 
+        if (token.IsCancellationRequested)
+        {
+            return; // saiu da página no meio: não começa outra análise
+        }
+
         await ScanAllAsync();
-        TotalText.Text = Bytes.Format(freed);
+        Ui.SetText(TotalText, Bytes.Format(freed));
         SummaryText.Text = skipped > 0
             ? $"liberados. {skipped:N0} arquivos em uso foram pulados (normal: o programa dono ainda está aberto)."
             : "liberados. Tudo limpo!";
@@ -204,7 +248,7 @@ public sealed partial class CleanupPage : Page
         RescanButton.IsEnabled = !busy;
         if (busy && text is not null)
         {
-            TotalText.Text = "—";
+            Ui.SetText(TotalText, "—");
             SummaryText.Text = text;
         }
     }
@@ -216,6 +260,7 @@ public sealed partial class CleanupPage : Page
             return;
         }
 
+        using var busy = App.BeginBusy();
         DismButton.IsEnabled = false;
         var progress = new ProgressBar { Width = 140, Maximum = 100 };
         DismCard.Content = progress;

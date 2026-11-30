@@ -91,10 +91,11 @@ public static class TweakCatalog
         {
             Id = "telemetry",
             Group = TweakGroup.Privacy,
-            Name = "Telemetria no mínimo",
-            Description = "Só os dados de diagnóstico obrigatórios e o serviço de telemetria (DiagTrack) desligado. No Home e no Pro o mínimo possível é \"Obrigatório\".",
+            Name = "Mandar o mínimo de dados para a Microsoft",
+            Description = "Só os dados de diagnóstico obrigatórios, com o serviço de coleta (DiagTrack) desligado. No Home e no Pro o mínimo possível é \"Obrigatório\".",
             Glyph = "",
             Risk = TweakRisk.Moderate,
+            Warning = "Alguns recursos do Windows Insider e do suporte da Microsoft param.",
             Registry = [new(@"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 1)],
             DisableServices = ["DiagTrack", "dmwappushservice"],
         },
@@ -155,6 +156,7 @@ public static class TweakCatalog
             Description = "Política da Microsoft que tira o componente do Recall de vez (Windows 11 24H2 ou mais novo). Vale depois de reiniciar.",
             Glyph = "",
             Risk = TweakRisk.Moderate,
+            Warning = "Para ter o Recall de volta é preciso desfazer aqui e reiniciar.",
             RequiresReboot = true,
             Registry = [new(@"HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "AllowRecallEnablement", 0)],
         },
@@ -346,6 +348,7 @@ public static class TweakCatalog
             Description = "Apps e o Windows deixam de saber onde você está. Clima, mapas e \"Encontrar meu dispositivo\" param.",
             Glyph = "",
             Risk = TweakRisk.Moderate,
+            Warning = "Clima, mapas e \"Encontrar meu dispositivo\" param de funcionar.",
             Registry = [new(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", "Deny", RegistryValueKind.String)],
         },
 
@@ -480,9 +483,10 @@ public static class TweakCatalog
             Id = "hibernate",
             Group = TweakGroup.Performance,
             Name = "Desligar a hibernação",
-            Description = "Apaga o hiberfil.sys (do tamanho de boa parte da sua RAM). Também desliga a Inicialização Rápida. Não use em notebook se você hiberna.",
+            Description = "Apaga o arquivo de hibernação, do tamanho de boa parte da sua memória. Também desliga a Inicialização Rápida.",
             Glyph = "",
             Risk = TweakRisk.Moderate,
+            Warning = "O PC para de hibernar e demora um pouco mais para ligar. Não use em notebook se você hiberna.",
             IsAppliedCustom = () =>
             {
                 using var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Power");
@@ -499,6 +503,7 @@ public static class TweakCatalog
             Description = "Libera ~7 GB que o Windows guarda para atualizações. Se o disco estiver cheio, atualizações podem falhar.",
             Glyph = "",
             Risk = TweakRisk.Moderate,
+            Warning = "Com o disco quase cheio, atualizações do Windows podem falhar.",
             IsAppliedCustom = async () => (await ProcessRunner.PowerShellAsync("(Get-WindowsReservedStorageState -Online).ReservedStorageState")).Output.Trim() == "Disabled",
             ApplyCustom = async () => (await ProcessRunner.RunAsync(Path.Combine(ProcessRunner.System32, "dism.exe"), "/Online /Set-ReservedStorageState /State:Disabled /NoRestart")).Ok,
             RevertCustom = async () => (await ProcessRunner.RunAsync(Path.Combine(ProcessRunner.System32, "dism.exe"), "/Online /Set-ReservedStorageState /State:Enabled /NoRestart")).Ok,
@@ -510,7 +515,7 @@ public static class TweakCatalog
             Id = "game-dvr",
             Group = TweakGroup.Gaming,
             Name = "Desligar a gravação em segundo plano",
-            Description = "O Game DVR para de gravar os últimos minutos o tempo todo. A Game Bar continua funcionando.",
+            Description = "O Windows para de gravar os últimos minutos do jogo o tempo todo. A Game Bar continua funcionando.",
             Glyph = "",
             Registry =
             [
@@ -535,6 +540,7 @@ public static class TweakCatalog
             Description = "A placa de vídeo gerencia a própria memória; menos latência em jogos. Precisa de GPU recente e reiniciar.",
             Glyph = "",
             Risk = TweakRisk.Moderate,
+            Warning = "Em placas antigas pode dar travadinhas. Se piorar, é só desfazer.",
             RequiresReboot = true,
             Registry = [new(@"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2)],
         },

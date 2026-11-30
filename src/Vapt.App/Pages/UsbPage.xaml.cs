@@ -274,6 +274,7 @@ public sealed partial class UsbPage : Page
                 : null,
         };
 
+        using var busy = App.BeginBusy();
         _cts = new CancellationTokenSource();
         SetBusy(true);
         Progress.ShowError = false;
@@ -316,18 +317,23 @@ public sealed partial class UsbPage : Page
 
     private async Task<bool> ConfirmWipeAsync(UsbDisk disk)
     {
-        var check = new CheckBox { Content = "Entendo que tudo neste pendrive será apagado" };
-        var content = new StackPanel { Spacing = 12 };
+        // Digitar a letra (ou APAGAR, se ele não tem letra) evita apagar o pendrive errado no embalo.
+        var letters = disk.Letters?.Trim() ?? "";
+        var word = letters.Length > 0 ? letters[..1].ToUpperInvariant() : "APAGAR";
+        var box = new TextBox { PlaceholderText = word, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 140 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, $"Digite {word} para confirmar");
+        var content = new StackPanel { Spacing = 12, MaxWidth = 440 };
         content.Children.Add(new TextBlock
         {
-            Text = $"Todos os arquivos em \"{disk.Name}\" ({Bytes.Format(disk.Size)}{(string.IsNullOrEmpty(disk.Letters) ? "" : ", " + disk.Letters + ":")}) serão apagados. Não dá para desfazer.",
+            Text = $"Todos os arquivos de \"{disk.Name}\" ({Bytes.Format(disk.Size)}{(letters.Length == 0 ? "" : ", " + letters + ":")}) serão apagados. Não dá para desfazer.",
             TextWrapping = TextWrapping.Wrap,
         });
-        content.Children.Add(check);
+        content.Children.Add(Ui.Text(letters.Length > 0 ? $"Para confirmar, digite a letra do pendrive: {word}" : "Para confirmar, digite: APAGAR"));
+        content.Children.Add(box);
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Apagar o pendrive?",
+            Title = $"Apagar tudo do pendrive{(letters.Length > 0 ? $" ({letters}:)" : "")}?",
             Content = content,
             PrimaryButtonText = "Apagar e continuar",
             CloseButtonText = "Cancelar",
@@ -335,8 +341,7 @@ public sealed partial class UsbPage : Page
             IsPrimaryButtonEnabled = false,
             RequestedTheme = ActualTheme,
         };
-        check.Checked += (_, _) => dialog.IsPrimaryButtonEnabled = true;
-        check.Unchecked += (_, _) => dialog.IsPrimaryButtonEnabled = false;
+        box.TextChanged += (_, _) => dialog.IsPrimaryButtonEnabled = box.Text.Trim().TrimEnd(':').Equals(word, StringComparison.OrdinalIgnoreCase);
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 }

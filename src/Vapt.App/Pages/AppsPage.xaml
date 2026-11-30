@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Vapt.Pages">
 
-    <Grid Padding="36,24,36,0" RowSpacing="12">
+    <Grid Padding="36,16,36,0" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -14,45 +14,59 @@
         </Grid.RowDefinitions>
 
         <StackPanel MaxWidth="{StaticResource PageMaxWidth}">
-            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Aplicativos" />
             <TextBlock
-                Margin="0,4,0,0"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource BodyTextBlockStyle}"
-                Text="Desinstale sem deixar rastro: depois do desinstalador, o Vapt procura as pastas e o registro que sobraram. Também atualiza seus programas."
+                Text="Depois do desinstalador, o Vapt procura as pastas e o registro que sobraram."
                 TextWrapping="Wrap" />
         </StackPanel>
 
+        <!-- Abas em cima; busca, ordem e seleção na linha de baixo. -->
         <Grid Grid.Row="1" MaxWidth="{StaticResource PageMaxWidth}" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <SelectorBar x:Name="Tabs" Margin="-12,0,0,0" SelectionChanged="OnTabChanged">
-                <SelectorBarItem IsSelected="True" Text="Programas" />
-                <SelectorBarItem Text="Apps da Loja" />
-                <SelectorBarItem x:Name="UpdatesTab" Text="Atualizações" />
-                <SelectorBarItem x:Name="InstallTab" Text="Instalar" />
-            </SelectorBar>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <!-- As abas rolam de lado quando não cabem. -->
+            <ScrollViewer
+                x:Name="TabScroll"
+                Grid.ColumnSpan="3"
+                Margin="-12,0,0,0"
+                HorizontalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Enabled"
+                IsTabStop="False"
+                VerticalScrollBarVisibility="Disabled"
+                VerticalScrollMode="Disabled">
+                <SelectorBar x:Name="Tabs" SelectionChanged="OnTabChanged">
+                    <SelectorBarItem IsSelected="True" Text="Programas" />
+                    <SelectorBarItem Text="Apps da Loja" />
+                    <SelectorBarItem x:Name="UpdatesTab" Text="Atualizações" />
+                    <SelectorBarItem x:Name="InstallTab" Text="Instalar" />
+                </SelectorBar>
+            </ScrollViewer>
             <AutoSuggestBox
                 x:Name="SearchBox"
-                Grid.Column="1"
-                Width="240"
-                HorizontalAlignment="Right"
+                Grid.Row="1"
+                Margin="0,8,0,0"
                 VerticalAlignment="Center"
                 PlaceholderText="Buscar"
                 QueryIcon="Find"
                 TextChanged="OnSearch" />
-            <ComboBox x:Name="SortBox" Grid.Column="2" MinWidth="140" VerticalAlignment="Center" SelectionChanged="OnSort">
+            <ComboBox x:Name="SortBox" AutomationProperties.Name="Ordenar por" Grid.Row="1" Grid.Column="1" MinWidth="140" Margin="0,8,0,0" VerticalAlignment="Center" SelectionChanged="OnSort">
                 <ComboBoxItem Content="Nome" />
                 <ComboBoxItem Content="Tamanho" />
                 <ComboBoxItem Content="Instalação" />
             </ComboBox>
             <ToggleButton
                 x:Name="SelectToggle"
-                Grid.Column="3"
+                Grid.Row="1"
+                Grid.Column="2"
+                Margin="0,8,0,0"
                 VerticalAlignment="Center"
                 Click="OnSelectMode"
                 ToolTipService.ToolTip="Selecionar vários para desinstalar de uma vez">
@@ -115,7 +129,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <CheckBox MinWidth="0" Margin="0,0,-8,0" IsChecked="{x:Bind Selected, Mode=TwoWay}" Visibility="{x:Bind CheckVisibility, Mode=OneWay}" />
+                            <CheckBox MinWidth="0" Margin="0,0,-8,0" AutomationProperties.Name="{x:Bind Name}" IsChecked="{x:Bind Selected, Mode=TwoWay}" Visibility="{x:Bind CheckVisibility, Mode=OneWay}" />
                             <FontIcon Grid.Column="1" FontSize="20" Glyph="&#xECAA;" Opacity="0.7" Visibility="{x:Bind FallbackVisibility, Mode=OneWay}" />
                             <Image Grid.Column="1" Width="28" Height="28" Source="{x:Bind Icon, Mode=OneWay}" />
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
@@ -133,8 +147,8 @@
                             </Border>
                             <TextBlock Grid.Column="4" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind SizeText}" />
                             <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4">
-                                <Button Click="OnPrimary" Content="{x:Bind PrimaryLabel}" Tag="{x:Bind}" />
-                                <Button Click="OnMore" Style="{StaticResource SubtleButtonStyle}" Tag="{x:Bind}" ToolTipService.ToolTip="Mais ações" Visibility="{x:Bind MoreVisibility}">
+                                <Button AutomationProperties.Name="{x:Bind PrimaryName}" Click="OnPrimary" Content="{x:Bind PrimaryLabel}" Tag="{x:Bind}" />
+                                <Button AutomationProperties.Name="{x:Bind MoreName}" Click="OnMore" Style="{StaticResource SubtleButtonStyle}" Tag="{x:Bind}" ToolTipService.ToolTip="Mais ações" Visibility="{x:Bind MoreVisibility}">
                                     <FontIcon FontSize="14" Glyph="&#xE712;" />
                                 </Button>
                             </StackPanel>

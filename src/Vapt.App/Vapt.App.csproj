@@ -45,6 +45,9 @@
     <Content Include="..\..\assets\Vapt.png" Link="Assets\Vapt.png" CopyToOutputDirectory="PreserveNewest" />
     <!-- Driver dos sensores da CPU (GPL-2.0, github.com/namazso/PawnIO.Setup 2.2.0), instalado sozinho na 1ª abertura. -->
     <Content Include="..\..\assets\PawnIO_setup.exe" Link="PawnIO_setup.exe" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Fonte do tema (Schibsted Grotesk, OFL-1.1) e a licença dela. -->
+    <Content Include="Assets\Fonts\SchibstedGrotesk-Variable.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

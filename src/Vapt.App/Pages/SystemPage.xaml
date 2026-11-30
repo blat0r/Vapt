@@ -10,26 +10,13 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid MaxWidth="{StaticResource PageMaxWidth}" Margin="36,24,36,8" RowSpacing="4">
+        <Grid MaxWidth="{StaticResource PageMaxWidth}" Margin="36,16,36,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Meu PC" />
-            <TextBlock
-                Grid.Row="1"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Style="{StaticResource BodyTextBlockStyle}"
-                Text="A ficha do seu computador: peças, saúde dos discos e da bateria."
-                TextWrapping="Wrap" />
             <Button
                 x:Name="ExportButton"
-                Grid.RowSpan="2"
                 Grid.Column="1"
                 VerticalAlignment="Center"
                 Click="OnExport"
@@ -39,19 +26,32 @@
                     <TextBlock Text="Exportar relatório" />
                 </StackPanel>
             </Button>
-            <SelectorBar x:Name="Tabs" Grid.Row="2" Grid.ColumnSpan="2" Margin="-12,8,0,0" SelectionChanged="OnTabChanged">
-                <SelectorBarItem IsSelected="True" Text="Resumo" />
-                <SelectorBarItem Text="Discos" />
-                <SelectorBarItem x:Name="BatteryTab" Text="Bateria" Visibility="Collapsed" />
-            </SelectorBar>
+            <!-- As abas rolam de lado quando não cabem. -->
+            <ScrollViewer
+                x:Name="TabScroll"
+                Margin="-12,0,0,0"
+                HorizontalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Enabled"
+                IsTabStop="False"
+                VerticalScrollBarVisibility="Disabled"
+                VerticalScrollMode="Disabled">
+                <SelectorBar x:Name="Tabs" SelectionChanged="OnTabChanged">
+                    <SelectorBarItem IsSelected="True" Text="Resumo" />
+                    <SelectorBarItem Text="Discos" />
+                    <SelectorBarItem x:Name="BatteryTab" Text="Bateria" Visibility="Collapsed" />
+                </SelectorBar>
+            </ScrollViewer>
         </Grid>
 
-        <ScrollViewer x:Name="Scroller" Grid.Row="1" Padding="36,0,36,36">
-            <Grid MaxWidth="{StaticResource PageMaxWidth}">
+        <ScrollViewer x:Name="Scroller" Grid.Row="1">
+            <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+            <Grid>
+            <Grid Margin="36,0,36,36" MaxWidth="{StaticResource PageMaxWidth}">
                 <ProgressRing x:Name="Ring" Margin="0,48,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" IsActive="True" />
                 <StackPanel x:Name="SummaryPanel" Spacing="12" />
                 <StackPanel x:Name="DisksPanel" Spacing="{StaticResource SettingsCardSpacing}" Visibility="Collapsed" />
                 <StackPanel x:Name="BatteryPanel" Spacing="12" Visibility="Collapsed" />
+            </Grid>
             </Grid>
         </ScrollViewer>
     </Grid>

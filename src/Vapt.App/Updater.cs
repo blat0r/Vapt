@@ -1,3 +1,4 @@
+using System.Reflection;
 using Velopack;
 using Velopack.Sources;
 using Vapt.Core;
@@ -21,7 +22,18 @@ internal static class Updater
 {
     public const string RepoUrl = "https://github.com/blat0r/Vapt";
 
-    private static readonly Lazy<UpdateManager> Manager = new(() => new UpdateManager(new GithubSource(RepoUrl, null, false)));
+    /// <summary>Estável: só versões finais, do canal "win".</summary>
+    private static readonly Lazy<UpdateManager> Stable = new(() => new UpdateManager(new GithubSource(RepoUrl, null, false), new UpdateOptions { ExplicitChannel = "win" }));
+
+    /// <summary>Teste: as prévias, do canal "beta".</summary>
+    private static readonly Lazy<UpdateManager> Beta = new(() => new UpdateManager(new GithubSource(RepoUrl, null, true), new UpdateOptions { ExplicitChannel = "beta" }));
+
+    private static bool IsBeta => BuildVersion.Contains('-');
+
+    private static Lazy<UpdateManager> Manager => IsBeta ? Beta : Stable;
+
+    /// <summary>De qual canal veio a versão baixada (é ele que aplica).</summary>
+    private static UpdateManager? _from;
     private static UpdateInfo? _ready;
     private static bool _applyingNow;
 
@@ -42,10 +54,57 @@ internal static class Updater
 
     public static string CurrentVersion =>
         (IsInstalled ? Manager.Value.CurrentVersion?.ToString() : null)
-        ?? typeof(Updater).Assembly.GetName().Version?.ToString(3)
-        ?? "?";
+        ?? BuildVersion;
+
+    /// <summary>Versão da compilação com o sufixo de prévia ("2.0.0-alpha.1"), sem o "+commit" do SDK.</summary>
+    public static string BuildVersion =>
+        typeof(Updater).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
 
     public static string? ReadyVersion => _ready?.TargetFullRelease.Version.ToString();
+
+    /// <summary>
+    /// Quem está no estável só olha o estável. Quem está no teste olha os dois e fica com a mais nova:
+    /// assim volta sozinho para o estável quando a versão final sai.
+    /// </summary>
+    private static async Task<(UpdateInfo? Info, UpdateManager? From)> NewestAsync()
+    {
+        if (!IsBeta)
+        {
+            return (await Stable.Value.CheckForUpdatesAsync(), Stable.Value);
+        }
+
+        UpdateInfo? beta = null, stable = null;
+        Exception? error = null;
+        try
+        {
+            beta = await Beta.Value.CheckForUpdatesAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex;
+        }
+
+        try
+        {
+            stable = await Stable.Value.CheckForUpdatesAsync();
+        }
+        catch (Exception ex)
+        {
+            error ??= ex;
+        }
+
+        if (stable is not null && (beta is null || stable.TargetFullRelease.Version > beta.TargetFullRelease.Version))
+        {
+            return (stable, Stable.Value);
+        }
+
+        if (beta is null && error is not null)
+        {
+            throw error;
+        }
+
+        return (beta, Beta.Value);
+    }
 
     /// <summary>Procura e já baixa a versão nova. Devolve o estado para a interface.</summary>
     public static async Task<UpdateState> CheckAndDownloadAsync()
@@ -62,15 +121,16 @@ internal static class Updater
 
         try
         {
-            var info = await Manager.Value.CheckForUpdatesAsync();
-            if (info is null)
+            var (info, from) = await NewestAsync();
+            if (info is null || from is null)
             {
                 Log.Info($"Atualização: {CurrentVersion} é a mais nova.");
                 return UpdateState.UpToDate;
             }
 
             Log.Info($"Atualização: baixando a {info.TargetFullRelease.Version}.");
-            await Manager.Value.DownloadUpdatesAsync(info);
+            await from.DownloadUpdatesAsync(info);
+            _from = from;
             _ready = info;
             return UpdateState.Ready;
         }
@@ -84,6 +144,11 @@ internal static class Updater
     /// <summary>Fecha, atualiza e abre de novo.</summary>
     public static void ApplyAndRestart()
     {
+        if (App.Busy)
+        {
+            return;
+        }
+
         if (_ready is null)
         {
             return;
@@ -91,7 +156,7 @@ internal static class Updater
 
         _applyingNow = true;
         Log.Info($"Atualização: aplicando a {ReadyVersion} e reiniciando.");
-        Manager.Value.ApplyUpdatesAndRestart(_ready);
+        (_from ?? Manager.Value).ApplyUpdatesAndRestart(_ready);
     }
 
     /// <summary>Chamado ao fechar a janela: se há versão baixada, ela entra quando o Vapt sair.</summary>
@@ -104,7 +169,7 @@ internal static class Updater
 
         try
         {
-            Manager.Value.WaitExitThenApplyUpdates(_ready, silent: true, restart: false);
+            (_from ?? Manager.Value).WaitExitThenApplyUpdates(_ready, silent: true, restart: false);
             Log.Info($"Atualização: a {ReadyVersion} será aplicada ao fechar.");
         }
         catch (Exception ex)

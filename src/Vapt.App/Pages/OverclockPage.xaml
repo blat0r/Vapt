@@ -5,16 +5,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tk="using:CommunityToolkit.WinUI.Controls">
 
-    <ScrollViewer Padding="{StaticResource PageContentPadding}">
-        <StackPanel x:Name="Body" MaxWidth="{StaticResource PageMaxWidth}" Margin="0,24,0,0" Spacing="{StaticResource SettingsCardSpacing}">
-            <StackPanel Margin="0,0,0,8" Spacing="4">
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Overclock" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Mais desempenho ou menos calor e barulho. Na placa de vídeo NVIDIA dá para ajustar daqui; processador e memória se ajustam na BIOS, com o guia abaixo."
-                    TextWrapping="Wrap" />
-            </StackPanel>
+    <ScrollViewer>
+        <!-- A grade evita que o ScrollViewer desloque um conteúdo com largura máxima. -->
+        <Grid>
+        <StackPanel x:Name="Body" Margin="36,16,36,36" MaxWidth="{StaticResource PageMaxWidth}" Spacing="{StaticResource SettingsCardSpacing}">
+            <TextBlock
+                Margin="0,0,0,8"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="Mais desempenho ou menos calor e barulho. Na placa de vídeo NVIDIA dá para ajustar daqui; processador e memória se ajustam na BIOS, com o guia abaixo."
+                TextWrapping="Wrap" />
 
             <InfoBar x:Name="StatusBar" IsClosable="True" />
 
@@ -111,5 +111,6 @@
             <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Processador e memória (na BIOS)" />
             <StackPanel x:Name="Guide" Spacing="{StaticResource SettingsCardSpacing}" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

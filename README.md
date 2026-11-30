@@ -12,16 +12,11 @@ O Vapt detecta as peças do computador e desenha a máquina com elas: quantas pl
 
 ## Baixar
 
-| Versão | Situação | Download |
-|---|---|---|
-| **1.2.2** | Estável, o visual anterior | [Instalador](https://github.com/blat0r/Vapt/releases/download/v1.2.2/Vapt.App-win-Setup.exe) |
-| **2.0 beta 1** | O que está nestas imagens, em teste | [Instalador](https://github.com/blat0r/Vapt/releases/download/v2.0.0-beta.1/Vapt.App-beta-Setup.exe) · [notas](https://github.com/blat0r/Vapt/releases/tag/v2.0.0-beta.1) |
+**[Baixar o Vapt 2.0](https://github.com/blat0r/Vapt/releases/latest/download/Vapt.App-win-Setup.exe)** · [o que mudou](https://github.com/blat0r/Vapt/releases/tag/v2.0.0)
 
 Windows 10 (2004 ou mais novo) e 11, 64 bits. Não precisa instalar mais nada antes.
 
 O instalador ainda não tem assinatura digital. O Windows vai mostrar "O Windows protegeu o computador": clique em **Mais informações** e depois em **Executar assim mesmo**.
-
-O texto e as imagens abaixo são da 2.0.
 
 ## O que ele faz
 
@@ -67,25 +62,25 @@ Só se você permitir. A temperatura do processador precisa do PawnIO, um leitor
 **Manda dados para algum lugar?**
 Não. Ele usa a internet para procurar versões novas aqui no GitHub e, quando você pede, para o teste de velocidade e para atualizar programas.
 
-**Quem tem a 1.2 recebe a beta sozinho?**
-Não. A beta é um canal separado, e quem está nela passa para a 2.0 final quando ela sair.
+**Já tenho a 1.2. Como atualizo?**
+O Vapt baixa a 2.0 sozinho e avisa. Seus ajustes, backups e configurações continuam valendo.
 
-**Como volto da beta para a 1.2?**
-Desinstale e instale a 1.2.2. Seus ajustes e backups ficam no PC.
+**Como volto para a 1.2?**
+Desinstale e instale a [1.2.2](https://github.com/blat0r/Vapt/releases/tag/v1.2.2). Ela vai oferecer a 2.0 de novo.
 
 ## Compilar
 
-Precisa do .NET 10 SDK. O código da 2.0 está no ramo `beta-2.0`.
+Precisa do .NET 10 SDK.
 
 ```powershell
-git clone -b beta-2.0 https://github.com/blat0r/Vapt.git
+git clone https://github.com/blat0r/Vapt.git
 cd Vapt
 dotnet build Vapt.slnx
 dotnet test tests\Vapt.Core.Tests
 .\scripts\run.ps1
 ```
 
-`.\scripts\pack.ps1 -Channel beta` gera o instalador em `artifacts\releases`. Na compilação de desenvolvimento, `--pc intel`, `gamer`, `simples`, `mini`, `vm` ou `arm` mostra o Início com outro computador.
+`.\scripts\pack.ps1` gera o instalador em `artifacts\releases`. Na compilação de desenvolvimento, `--pc intel`, `gamer`, `simples`, `mini`, `vm` ou `arm` mostra o Início com outro computador.
 
 ## Licença
 

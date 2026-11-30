@@ -79,6 +79,15 @@ public static class NetworkTest
         return Judge(router, internet, dns, down, up, loadedStats.Answered ? loadedStats.Avg : null, adapter);
     }
 
+    /// <summary>A velocidade em palavras de gente.</summary>
+    public static string SpeedVerdict(double mbps) => mbps switch
+    {
+        >= 100 => "ótima para jogos e vídeos",
+        >= 25 => "boa para o dia a dia",
+        >= 8 => "dá para usar, sem muita gente junto",
+        _ => "lenta",
+    };
+
     internal static NetworkResult Judge(PingStats router, List<PingStats> internet, double? dns, double? down, double? up, double? loaded, string adapter)
     {
         var reasons = new List<string>();
@@ -96,39 +105,44 @@ public static class NetworkTest
         }
 
         var lanBad = router.Answered && (router.LossPercent >= 2 || router.Jitter > 15 || router.Avg > 20);
+        var wifi = adapter.Contains("Wi", StringComparison.OrdinalIgnoreCase) || adapter.Contains("Wireless", StringComparison.OrdinalIgnoreCase);
         if (lanBad)
         {
-            var wifi = adapter.Contains("Wi", StringComparison.OrdinalIgnoreCase) || adapter.Contains("Wireless", StringComparison.OrdinalIgnoreCase);
-            Flag(Health.Warning, $"A rede de casa está instável (roteador: {router.Avg:0} ms, perda {router.LossPercent:0.#}%, jitter {router.Jitter:0} ms)." +
-                (wifi ? " Você está no Wi-Fi: chegue mais perto do roteador, use 5 GHz ou passe um cabo." : " Confira o cabo e o roteador."));
+            // "Não é o provedor" só quando a internet, descontado o roteador, está normal.
+            var outside = net is null || net.LossPercent - router.LossPercent >= 2 || net.Avg - router.Avg > 80;
+            Flag(Health.Warning, wifi && !outside
+                ? "Sua internet está lagando por causa do Wi-Fi, não do provedor. Chegue mais perto do roteador, use a rede de 5 GHz ou passe um cabo."
+                : wifi ? "O Wi-Fi está instável. Chegue mais perto do roteador, use a rede de 5 GHz ou passe um cabo, e teste de novo."
+                : "A rede de casa está instável, entre o PC e o roteador. Confira o cabo e reinicie o roteador.");
         }
 
         if (net is not null)
         {
             if (net.LossPercent >= 2)
             {
-                Flag(lanBad ? Health.Warning : Health.Critical, $"Perda de {net.LossPercent:0.#}% dos pacotes até a internet: causa teleporte e travadas em jogos online." + (lanBad ? "" : " Como a rede de casa está boa, o problema é do provedor."));
+                Flag(lanBad ? Health.Warning : Health.Critical, "Parte dos dados se perde no caminho: é o que dá teleporte e travadas em jogos."
+                    + (lanBad ? "" : router.Answered ? " Dentro de casa está tudo bem, então fale com o provedor." : " O roteador não responde ao teste, então não deu para saber se é dentro de casa ou no provedor."));
             }
 
             if (net.Jitter > 20)
             {
-                Flag(Health.Warning, $"Jitter alto ({net.Jitter:0} ms): o ping oscila, o que dá engasgos em jogos e chamadas.");
+                Flag(Health.Warning, "O ping varia muito: dá engasgos em jogos e chamadas.");
             }
 
             if (net.Avg > 80)
             {
-                Flag(Health.Warning, $"Ping alto até a internet ({net.Avg:0} ms).");
+                Flag(Health.Warning, "A resposta da internet está demorada (ping alto). Em jogos, escolha um servidor mais perto de você.");
             }
         }
 
         if (loaded is { } l && net is not null && l - net.Avg > 60)
         {
-            Flag(Health.Warning, $"Bufferbloat: com a internet em uso o ping sobe para {l:0} ms (+{l - net.Avg:0} ms). Ligue o QoS/SQM no roteador ou limite downloads enquanto joga.");
+            Flag(Health.Warning, "O ping sobe quando alguém usa a internet. Evite baixar coisas enquanto joga; alguns roteadores têm uma opção para dar prioridade a jogos.");
         }
 
         if (dns is > 150)
         {
-            Flag(Health.Warning, $"DNS lento ({dns:0} ms). Troque para Cloudflare ou Google em Reparar → Servidor DNS.");
+            Flag(Health.Warning, "Os sites demoram para começar a abrir. Trocar o DNS para Cloudflare ou Google em Reparar o Windows costuma resolver.");
         }
 
         if (down is null)
@@ -138,7 +152,7 @@ public static class NetworkTest
 
         if (reasons.Count == 0)
         {
-            reasons.Add("Conexão estável: ping baixo, sem perda e sem oscilação.");
+            reasons.Add(net?.LossPercent > 0 ? "Conexão estável: resposta rápida e quase nada se perde no caminho." : "Conexão estável: resposta rápida e nada se perde no caminho.");
         }
 
         var title = verdict switch

@@ -19,7 +19,7 @@ public sealed partial class RepairPage : Page
         var admin = Elevation.IsAdministrator;
         if (!admin)
         {
-            Body.Children.Insert(2, Ui.AdminBar("repair", "SFC, DISM, redefinir a rede, trocar o DNS e criar planos de energia precisam de administrador."));
+            Body.Children.Insert(1, Ui.AdminBar("repair", "SFC, DISM, redefinir a rede, trocar o DNS e criar planos de energia precisam de administrador."));
         }
 
         SfcCard.IsEnabled = admin;
