@@ -12,7 +12,7 @@ O Vapt detecta as peças do computador e desenha a máquina com elas: quantas pl
 
 ## Baixar
 
-| | | |
+| Versão | Situação | Download |
 |---|---|---|
 | **1.2.2** | Estável, o visual anterior | [Instalador](https://github.com/blat0r/Vapt/releases/download/v1.2.2/Vapt.App-win-Setup.exe) |
 | **2.0 beta 1** | O que está nestas imagens, em teste | [Instalador](https://github.com/blat0r/Vapt/releases/download/v2.0.0-beta.1/Vapt.App-beta-Setup.exe) · [notas](https://github.com/blat0r/Vapt/releases/tag/v2.0.0-beta.1) |
